@@ -1,0 +1,19 @@
+html,body { margin:0 }
+#svapcaps .apDevice15 .shell { height:100vh }
+#svapcaps .apDevice15 .sample { display:block; color:#b8b8c0; text-align:center; margin: .7em auto 0; font-size:var(--sm); letter-spacing:.12em }
+#svapcaps .apDevice15 .batteryTrack { height:4px; margin-top:1.8em; background:#ffffff23; transform:skew(-20deg) }
+#svapcaps .apDevice15 .batteryTrack meter { position:absolute; opacity:0; width:100%; height:100% }
+#svapcaps .apDevice15 .batteryTrack i { display:block; height:100%; background:var(--charge,var(--okAP)) }
+#svapcaps .apDevice15 .swatch { display:inline-block; width:1em; height:1em; margin-right:.6em; vertical-align:middle; transform:skew(-20deg) }
+#svapcaps .apDevice15 [data-unknown=true] .num { color:var(--silver) }
+#svapcaps .apDevice15 [data-readonly=true] .slope button:disabled { opacity:1; cursor:default }
+#svapcaps .apDevice15 [data-readonly=true] input:disabled { cursor:default }
+/* Increase only the transparent hit area. Keep the visible numbered circles intact. */
+#svapcaps .apDevice15 button[data-mark]::before { content:""; position:absolute; inset:-10px; border-radius:50% }
+#svapcaps .apDevice15 .support { color:var(--ink); text-decoration:none; display:inline-flex; align-items:center; gap:.5em; padding:.7em 0; border-bottom:2px solid var(--scarlet) }
+#svapcaps .apDevice15 .stage { -webkit-user-select:none; user-select:none }
+#svapcaps .apDevice15 .readOnly { display:flex; align-items:center; gap:.2em; min-width:0 }
+#svapcaps .apDevice15 .readOnly button { color:var(--silver); flex:none; width:2.4em; height:2.4em }
+#svapcaps .apDevice15 .readOnly button:hover { color:var(--ink) }
+#svapcaps .apDevice15 .slope [data-dpi-color] { display:inline-block; width:.6em; height:.6em; margin-right:.5em; transform:skew(-20deg) }
+#svapcaps .apDevice15 .slope .axes { font-size:clamp(9px,14cqw,1em); white-space:normal; width:75% }

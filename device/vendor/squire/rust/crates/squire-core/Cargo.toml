@@ -1,0 +1,18 @@
+[package]
+name = "squire-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# insertion order: --settings --json lists LED zones and raw replies in the order read
+indexmap = { version = "2", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+# preserve_order: devices.json's key order matters (capability order breaks prefix ties and picks the save command)
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[features]
+# testing::FakeOmni for the tests of squire-cli (its dev-dependencies turn it on)
+testing = []

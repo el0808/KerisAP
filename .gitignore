@@ -1,0 +1,14 @@
+.DS_Store
+node_modules/
+.build/
+.swiftpm/
+target/
+dist/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.app/
+*.dSYM/
+*.log
+*.tsbuildinfo
+__pycache__/

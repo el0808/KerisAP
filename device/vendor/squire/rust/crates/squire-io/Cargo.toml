@@ -1,0 +1,12 @@
+[package]
+name = "squire-io"
+description = "What touches the operating system: hidraw (Linux), hidapi (macOS, Windows), the device lock, BlueZ via busctl, DMI"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+squire-core = { path = "../squire-core" }
+hidapi = { version = "2.6", default-features = false, features = ["macos-shared-device"] }

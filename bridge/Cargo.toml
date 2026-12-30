@@ -1,0 +1,24 @@
+[package]
+name = "keris-bridge"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["lib", "staticlib"]
+
+[features]
+generator = ["uniffi/cli"]
+
+[[bin]]
+name = "generate"
+path = "src/bin/generate.rs"
+required-features = ["generator"]
+
+[dependencies]
+keris-probe = { path = "../device" }
+uniffi = { version = "=0.33.0", default-features = false, features = ["macro-scaffolding"] }
+
+[profile.release]
+opt-level = "s"
+lto = "thin"

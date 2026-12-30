@@ -1,0 +1,82 @@
+{
+  "queries": [
+    [
+      "battery",
+      65
+    ],
+    [
+      "profile",
+      65
+    ],
+    [
+      "settings",
+      65
+    ],
+    [
+      "dpi_xy",
+      65
+    ],
+    [
+      "dpi_colors",
+      65
+    ],
+    [
+      "led_logo",
+      65
+    ]
+  ],
+  "reading": {
+    "v": 1,
+    "status": "online",
+    "model": "keris-wireless-aimpoint",
+    "connection": "wired",
+    "battery": 100,
+    "charging": false,
+    "profile": 1,
+    "activeStage": 2,
+    "rate": 1000,
+    "dpi": [
+      400,
+      800,
+      1600,
+      3200
+    ],
+    "dpiXY": [
+      [
+        400,
+        400
+      ],
+      [
+        800,
+        800
+      ],
+      [
+        1600,
+        1600
+      ],
+      [
+        3200,
+        3200
+      ]
+    ],
+    "dpiColors": [
+      "#ff0000",
+      "#c100ff",
+      "#003dff",
+      "#31ff00"
+    ],
+    "debounce": 12,
+    "snap": false,
+    "angle": 0,
+    "idle": 3,
+    "low": 10,
+    "light": {
+      "mode": "off",
+      "brightness": 0,
+      "color": "#000000",
+      "speed": 0
+    },
+    "firmware": null,
+    "receiverFirmware": null
+  }
+}
