@@ -1,0 +1,10 @@
+after rate save: 已保存 applyEnabled: false
+new valid 450 in editor: 已保存 applyEnabled: true sent [{"rate":500}]
+after Enter: 有线 · 充电中 draft: {"dpi":{"1":450}}
+real mode key page: 5 buttons, 0 action selectors, hints: ["未读取","未读取","未读取","未读取","未读取"]
+fixed power choices: [["自动休眠",["1","2","3","5","10","0"]],["低电量提醒",["10","20","30","40","50"]]]
+missing sensor on performance: 未读取/角度调整/—°
+missing fields footer: 有线 · 充电中
+missing colors: pens 0 title null is the reason visible? false footer: 有线 · 充电中
+click far right of front row: true
+firmware check control count: 0 official link count: 1

@@ -8,6 +8,8 @@ publish = false
 crate-type = ["lib", "staticlib"]
 
 [features]
+interactive = ["keris-probe/interactive"]
+validation = ["interactive", "keris-probe/validation"]
 generator = ["uniffi/cli"]
 
 [[bin]]

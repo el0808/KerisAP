@@ -1,0 +1,272 @@
+KERIS AP 0.2.1 (3) · arm64 · 本机回放与历史记录校验
+KerisAP-arm64.zip   e0c8b72c077824f89057b0b8322555e9bf61c33797309c5c0ee30a9706da477a
+只保留本轮检查名称和结果，已略去构建路径和进程信息。不同入口会重复检查同一行为，不能相加计算覆盖数量。
+
+=== 构建与历史实测记录核验 ===
+PASS Swift/UniFFI probe, scoped battery, ambiguous and invalid input
+PASS live stage semantics via replay, one profile query per request, invalid frames and closed stream
+Ran 5 tests in 0.000s
+Ran 2 tests in 0.274s
+PASS rate one target, verified readback, save, different USB session, restored, reread
+PASS dpi one target, verified readback, save, different USB session, restored, reread
+PASS activeStage one target, verified readback, save, different USB session, restored, reread
+PASS snap one target, verified readback, save, different USB session, restored, reread
+PASS angle one target, verified readback, save, different USB session, restored, reread
+PASS idle one target, verified readback, save, different USB session, restored, reread
+PASS low one target, verified readback, save, different USB session, restored, reread
+PASS typed apply through Swift + UniFFI, replay-only, no arbitrary commands or fallback
+Ran 42 tests in 2.638s
+Ran 1 test in 0.128s
+PASS relocated, signed app with native launcher, UI and probe
+Ran 20 tests in 0.655s
+Ran 5 tests in 0.099s
+Ran 11 tests in 0.447s
+
+=== 原生交互宿主 ===
+PASS reopening preferences during opt-in reflects the final result once
+PASS reading an external permission change cannot overwrite the other preference
+PASS isolated preference domain over binary plist upgrade and opt-out before removal
+PASS preference whitelist, default isolation and independent login persistence
+PASS opt-in only, notification denial and independent local state
+PASS actual device threshold, same-device fallback, charging, sustained low and recovery
+PASS busy changes and late notification or authorization after termination
+PASS in-memory replay preferences survive a window and never cross app instances
+PASS unbundled process isolation and pending login approval
+PASS notification changes and denial retain pending login approval until cancelled
+PASS receiver-only identity, isolated read-only wireless replay, version provenance, no USB fallback
+PASS opt-in Mac action on confirmed physical source, swapped onboard actions
+PASS ambiguous, unverified, primary, unrelated and non-replay clicks remain untouched
+PASS denied, unavailable or revoked Mac action leaves the onboard click alone
+PASS disconnect, sleep, profile, device and original action invalidate stale local bindings
+PASS late approval cannot bind a reconnected device
+PASS per-button restore, grant changes and quit during a permission request
+PASS settings and menu-only action dispatch, no onboard write, detached device ignored
+PASS isolated 1000 → 500 Hz through native bridge and Rust replay
+PASS sensor range, exact booleans, invalid edits and power choices
+PASS Logo modes, brightness, color grammar, zone rejection and preview-only off
+PASS unsent drafts, explicit field-level review, partial receipt across windows, later physical overrides
+PASS interrupted apply is visible on reconnect and reopen without retry
+PASS recovery keeps only revalidated pending fields, with and without a receipt snapshot
+PASS reconnected settings compared to all confirmed edits in this session
+PASS Logo changes while asleep are reread on wake, obsolete preview cannot be sent
+PASS mismatching receipt source, instance, configuration, model or readback cannot imply a save
+PASS normal quit waits for a pending bounded apply and skips more work
+PASS closing during apply preserves the job and reopening receives only a fresh read
+PASS unchanged scalar and DPI slot omitted from a mixed submission
+PASS lost save acknowledgement and disconnect while writing remain unconfirmed
+PASS reconnect uses fresh values, distinguishes different from unverified, never reapplies
+PASS never, idle 5, low 10 and stale coupled power values
+PASS isolated stage selection preserves four DPI values
+PASS partial 500 Hz plus failed DPI retains only the pending slot
+PASS successful apply resumes menu-only battery monitoring after close
+PASS duplicate submissions, stale revisions, helper input and serial reads during writes
+PASS reopening waits for a fresh snapshot
+PASS stage changes coalesce behind a running read and discard old replies
+PASS stage listeners follow visibility, close, sleep, wake and disconnection
+PASS confirmed local draft survives reopen and unrelated changes, revert stays local
+PASS stale drafts rejected for instance, profile, disconnection, ambiguity, value, XY, color and capability
+PASS bridge types, readonly capabilities, host metadata, local stage conflict and no writes
+
+=== 只读宿主配交互助手 ===
+PASS reopening preferences during opt-in reflects the final result once
+PASS reading an external permission change cannot overwrite the other preference
+PASS isolated preference domain over binary plist upgrade and opt-out before removal
+PASS preference whitelist, default isolation and independent login persistence
+PASS opt-in only, notification denial and independent local state
+PASS actual device threshold, same-device fallback, charging, sustained low and recovery
+PASS busy changes and late notification or authorization after termination
+PASS in-memory replay preferences survive a window and never cross app instances
+PASS unbundled process isolation and pending login approval
+PASS notification changes and denial retain pending login approval until cancelled
+PASS receiver-only identity, isolated read-only wireless replay, version provenance, no USB fallback
+PASS opt-in Mac action on confirmed physical source, swapped onboard actions
+PASS ambiguous, unverified, primary, unrelated and non-replay clicks remain untouched
+PASS denied, unavailable or revoked Mac action leaves the onboard click alone
+PASS disconnect, sleep, profile, device and original action invalidate stale local bindings
+PASS late approval cannot bind a reconnected device
+PASS per-button restore, grant changes and quit during a permission request
+PASS settings and menu-only action dispatch, no onboard write, detached device ignored
+PASS read-only host blocks apply even with an interactive replay helper
+PASS sensor range, exact booleans, invalid edits and power choices
+PASS Logo modes, brightness, color grammar, zone rejection and preview-only off
+PASS reopening waits for a fresh snapshot
+PASS stage changes coalesce behind a running read and discard old replies
+PASS stage listeners follow visibility, close, sleep, wake and disconnection
+PASS confirmed local draft survives reopen and unrelated changes, revert stays local
+PASS stale drafts rejected for instance, profile, disconnection, ambiguity, value, XY, color and capability
+PASS bridge types, readonly capabilities, host metadata, local stage conflict and no writes
+
+=== 界面与模型 ===
+✔ the approved reference contains all five distinct views and both thumb buttons (87.043625ms)
+✔ online and offline projections retain replay provenance and failure reason (81.180125ms)
+✔ demo polling options come from the capability list without native calls (548.03925ms)
+✔ live capabilities override query options and update on push without writes (381.393625ms)
+✔ an explicit power capability removal hides the battery and leaves the removed tab (574.020125ms)
+✔ angle and snap are independent, bounded and never change the rate (637.672334ms)
+✔ power menu preserves never and warning threshold without affecting low charge display (792.891583ms)
+✔ Logo color is relevant only in color modes, zero brightness keeps mode, off stays preview only (902.390792ms)
+✔ missing power partner and unknown modes never silently enable controls (553.961083ms)
+✔ a newer unchanged sensor reading preserves open menus and keyboard focus (675.404292ms)
+✔ a presently off Logo cannot be restored and stays explicitly preview only (560.701333ms)
+✔ one-click Logo preview from hardware off can be removed without losing other drafts (655.51225ms)
+✔ the bundled shell preserves every material, vertex, normal and triangle including the thumb seam (299.708208ms)
+✔ offline demo preserves seven approved views, one canvas, one fixed thumbnail and no native requests (3308.399208ms)
+ℹ performance 0 changed pixels
+ℹ keys 0 changed pixels
+ℹ lighting 0 changed pixels
+ℹ power 0 changed pixels
+ℹ firmware 0 changed pixels
+ℹ front 0 changed pixels
+ℹ back 0 changed pixels
+✔ all five physical targets use row space, focus and off-number hitboxes without accidental dropdowns (1347.054292ms)
+✔ rapid selection ends at final pose with no free rotation or continued redraw (4656.841875ms)
+✔ simulated capabilities and accent are isolated from the native bridge (331.523875ms)
+✔ turning on reduced motion while running stops a transition immediately (487.536458ms)
+✔ position, action and unknown codes remain distinct when side keys swap in replay (635.612458ms)
+✔ wrong positions, untrusted live reads and unsupported Mac actions cannot introduce bindings (556.365125ms)
+✔ hardware information separates the profile from DPI and explains sensor risks (398.34675ms)
+✔ receiver-only is never an active AP, distinguishes dedicated, Omni and multiple receivers (401.8925ms)
+✔ receiver replay is always read-only, preserves firmware provenance and cannot cross to USB (687.225292ms)
+✔ sensor offer never invents support from a stray numeric value (349.319042ms)
+✔ wired model and instance mismatches cannot masquerade as an editable AP (435.574875ms)
+✔ DPI validates exact typed values, supports escape and non-active editing without writes (825.411417ms)
+✔ real active-stage events sync clean UI without clobbering a typed or confirmed draft (556.5735ms)
+✔ a focused slider belongs to the open editor, Escape and revert restore the last confirmed values (392.311084ms)
+✔ empty colors and unequal axes disable dependent edits. Unplug during input leaves no active editor (419.341667ms)
+✔ host draft restores after reopening, conflicts block submission; rollback sends only an empty draft (452.40325ms)
+✔ explicit rate apply follows draft acknowledgement, ignores repeat and requires a confirmed readback (437.134791ms)
+✔ unverified settings allow a local draft only and expose the limitation (390.48525ms)
+✔ one-based slot edits and switching submit independent deltas, never rewriting colors or other stages (1246.257ms)
+✔ partial failure preserves the pending field, distinguishes temporary settings, never retries (491.261667ms)
+✔ stale acknowledgement after a refresh cannot apply to a new revision or device (488.4895ms)
+✔ a saved reply with a contradictory readback is treated as unconfirmed (422.210333ms)
+✔ reconnect warning prioritizes actual values and distinguishes a replaced instance (501.285667ms)
+✔ uncertain execution takes precedence over a reported success, failure or duplicate pending field (1363.331125ms)
+✔ blocked application exposes an actual hardware validation reason (342.131916ms)
+✔ a sent field without readback cannot silently remain as a pending retry (420.694792ms)
+✔ Enter during a hardware stage change keeps the pen and slider targets separate (509.457416ms)
+✔ Escape during a hardware stage change keeps the pen and slider targets separate (526.255167ms)
+✔ a lost current stage is not coerced to stage one in a pending selection (389.878458ms)
+✔ saved notice stops when a newer reading contradicts rate (471.748375ms)
+✔ saved notice stops when a newer reading contradicts activeStage (491.644083ms)
+✔ unplug during apply shows the risk before the late reply, on reconnect and until explicit refresh (623.509916ms)
+✔ reopened window keeps an uncertain host warning on offline and online snapshots (345.589041ms)
+✔ partial receipt lists each outcome and only explicitly refreshed host drafts can continue (769.038834ms)
+✔ temporary changes survive a closed window and require an explicit field review (376.382584ms)
+✔ a draft conflict without evidence of transmission never claims it was sent (310.499167ms)
+✔ a reverted rate after an unconfirmed save displays the actual value until reviewed (385.212125ms)
+✔ a missing current stage blocks all submissions while keeping local rate preview available (344.070667ms)
+✔ a receipt for another mouse or profile is never shown as a result on this one (486.000375ms)
+✔ conflict elsewhere keeps the pencil focused and follows all current unedited readings (463.333167ms)
+✔ a pushed angle is visible while typing and Escape leaves the new baseline in place (581.990041ms)
+✔ Enter saves only the edited stage while other readings and the hardware selection update (505.861542ms)
+✔ a partial input survives missing readings and revoked controls without exposing stale actions (429.323083ms)
+✔ the focused slider follows the open pen until the active stage becomes unreadable (452.01375ms)
+✔ editing keeps the device list and tabs aligned with the current power capability (432.31325ms)
+✔ a new Logo reading updates the model without replacing the editor (769.966792ms)
+✔ a keyboard user can cancel from the focused Apply button after a refresh (397.817875ms)
+✔ losing the active stage retires all DPI editors without staging the typed value (374.768125ms)
+✔ incomplete or inconsistent original blocks both editing and applying rate #0 (0.645042ms)
+✔ incomplete or inconsistent original blocks both editing and applying idle #1 (0.0895ms)
+✔ incomplete or inconsistent original blocks both editing and applying low #2 (0.0585ms)
+✔ incomplete or inconsistent original blocks both editing and applying dpi #3 (0.0755ms)
+✔ incomplete or inconsistent original blocks both editing and applying dpi #4 (0.469666ms)
+✔ incomplete or inconsistent original blocks both editing and applying activeStage #5 (0.066375ms)
+✔ unavailable native bridge is an empty list with refresh, never a sample (172.499333ms)
+✔ wired snapshot, fields unknown, stale push, removal and refresh (1067.279834ms)
+✔ power respects measured charge 0 to 100, unknown hides fill and warning threshold is independent (1019.900083ms)
+✔ single Logo reports off, unknown and unread separately. Firmware separates sources and only links to ASUS (770.073458ms)
+✔ partial performance metadata remains distinct from profile and does not combine asymmetric axes (360.397334ms)
+✔ 850px live footer fits read-only status, refresh, disabled revert and apply without clipping (433.850875ms)
+✔ a duplicate push during refresh cannot hide a newer reply, a newer push still wins (518.169208ms)
+✔ replay stays marked and an uncertain refusal is not reported as confirmed sleep (377.827583ms)
+✔ uploaded meshes stay compact and a lost WebGL context recovers the shell and X-ray on one canvas (2183.557ms)
+✔ authoring preview preserves print detail and concealed wire paths outside the interactive model (347.314459ms)
+✔ preferences are requested on entry only, honor native values and preserve the device draft (754.117375ms)
+✔ local preferences work without a mouse and denial leaves notifications off (260.85025ms)
+✔ a malformed reply disables the controls without hiding device details (425.175542ms)
+✔ leaving during a notification request does not replace the selected page (519.691958ms)
+✔ a device disconnect on the preferences page keeps local options accessible (426.552791ms)
+✔ pending login remains visible and reversible after notification success and denial (653.206917ms)
+✔ outer views defer internal meshes and render targets until first X-ray, then reuse both (1150.674792ms)
+✔ resizing outside X-ray only resizes the visible render targets (818.46ms)
+✔ hidden battery updates pause the glow and drawing, then present the latest level once (823.184666ms)
+✔ a window starting hidden creates no GPU resources before its first visible frame (404.180917ms)
+✔ closing a non-cached window releases every GL resource and ignores late updates (846.390083ms)
+✔ trigger lighting previews the selected color on click and keyboard with two reduced-motion frames (1827.914917ms)
+✔ without WebGL an unchanged camera stays idle and the next battery reading repaints once (1769.092459ms)
+✔ animated lighting freezes under reduced motion, reuses geometry and stops at zero brightness (770.650791ms)
+✔ a normal Logo pulse fades to the same idle image, survives rapid retrigger and makes no host request (1593.4805ms)
+✔ a 60 Hz clock with whole milliseconds keeps breathing within 24–30 fps without geometry redraws (556.37025ms)
+✔ an idle model sheds its render targets and resumes without losing the displayed frame (1531.43425ms)
+✔ a hidden breathing preview releases its targets and resumes from the retained model (625.684166ms)
+ℹ tests 96
+ℹ pass 96
+ℹ fail 0
+
+=== 转场截帧 ===
+PASS firmware-moving.png  eaba3c15f33a4499e4d3faa00280f4d6795ab1e1fad2f08f26b31bc40754def0
+PASS firmware-still.png  e8769b32c5cdadb648a83966647e3cefb3ee884102dbb6e4fdcee48f31bcfe34
+PASS keys-moving.png  fe85fd3ea284cffe84807d4b9947044c978c3460c6a52335f9366b7127e57ede
+PASS keys-still.png  b519c64bf0f89077c71c0e90b288c7a7270c0c2eb3bda2c8af041cfd6b31a08f
+PASS lighting-moving.png  fe85fd3ea284cffe84807d4b9947044c978c3460c6a52335f9366b7127e57ede
+PASS lighting-still.png  a6f3b60568aea56338c321fc3925197ea933edb4faa5c191fb433bfb4c8ed479
+PASS performance-moving.png  415e82d5db8130430c9a349ca42c2b0dbc63b9f55114539bd43d85bb2a333cb2
+PASS performance-still.png  4642937fc15fe8bb800d531d5f21a40fa7b2d84b499b3ce8d474a1600e4f417e
+PASS power-moving.png  d00b25fb531078c4a62b0a9326f34a70c454c6ef37c2500e305244c29693e3af
+PASS power-still.png  a77ca2ad7c3f8aef594c9abde48050a9ea36b89e3dc062a5e81e0a986c361fa9
+PASS side-moving.png  4cd0eebe2a5360d3c1898ae5e2fc6baaafb8974159501817c656b1da0a98b4c3
+PASS side-still.png  5734e98e4b06ce461cae2661aa6fef475da0ec8da81aefc49997f048a52ae6f5
+
+=== 菜单冷启 ===
+PASS standalone launch resolves bundled helper and requests battery only
+
+=== 原生窗口 ===
+PASS performance
+PASS buttons
+PASS side-4
+PASS side-5
+PASS lights
+PASS power
+PASS firmware
+PASS non-active DPI edit, cross-page draft, revert
+PASS native Logo off preview preserves other settings and never requires a write
+PASS file-backed application rate
+PASS file-backed application dpi
+PASS file-backed application stage
+PASS file-backed application snap
+PASS file-backed application angle
+PASS file-backed application power
+PASS file-backed application low
+PASS file-backed application unconfirmed
+PASS file-backed application mixed
+PASS Mac preferences isolated from mouse settings, native replay only
+PASS full replay path for side-button identities, dedicated receiver, Omni, missing pairing, back to USB
+PASS local preferences survive WebView release and reopen
+PASS replay: menu, real UI, five pages, both side keys, battery, reopen
+PASS native model views and highlights
+
+=== 独立编辑复验 ===
+PASS non-active DPI edit, cross-page draft, revert
+PASS native Logo off preview preserves other settings and never requires a write
+PASS file-backed application rate
+PASS file-backed application dpi
+PASS file-backed application stage
+PASS file-backed application snap
+PASS file-backed application angle
+PASS file-backed application power
+PASS file-backed application low
+PASS file-backed application unconfirmed
+PASS file-backed application mixed
+PASS Mac preferences isolated from mouse settings, native replay only
+PASS full replay path for side-button identities, dedicated receiver, Omni, missing pairing, back to USB
+
+=== 解压后应用内的助手 ===
+PASS Swift/UniFFI probe, scoped battery, ambiguous and invalid input
+PASS typed apply through Swift + UniFFI, replay-only, no arbitrary commands or fallback
+PASS live stage semantics via replay, one profile query per request, invalid frames and closed stream
+Ran 20 tests in 0.259s
+Ran 5 tests in 0.079s
+Ran 11 tests in 0.328s
+Ran 42 tests in 2.374s
+Ran 1 test in 0.114s

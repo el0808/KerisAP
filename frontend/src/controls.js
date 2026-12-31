@@ -3,3 +3,11 @@ const toggle=(text,key,val)=>`<label class="row ${key}"><span>${text}</span><spa
 function group(html){return '<div class="group">'+html+'</div>'}
 function pair(name,html){return '<div class="pair"><h2>'+name+'</h2>'+html+'</div>'}
 export {btn,toggle,group,pair}
+
+export function dropdown(label,key,options,current){
+ const body=options.map(item=>{
+  const [value,name,glyph]=Array.isArray(item)?item:[item,item]
+  return '<option value="'+value+'" '+(glyph?'data-glyph="'+glyph+'" ':'')+(current===value?'selected':'')+'>'+name+'</option>'
+ }).join('')
+ return '<select aria-label="'+label+'" data-field="'+key+'">'+body+'</select>'
+}

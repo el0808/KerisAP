@@ -58,6 +58,15 @@ class Probe(unittest.TestCase):
                 self.assertEqual(reply.get("reason"), reason)
                 self.assertEqual(self.trace, {"opened": [], "reports": []})
 
+    def test_menu_reads_only_confirmed_low_threshold_from_battery(self):
+        for raw,expected in [(10,10),(50,50),(0,None),(19,None),(255,None)]:
+            data=fixture()
+            mutate(data,"battery",{6:raw})
+            result=self.replay(data,"--battery")
+            self.assertEqual(result.get("low"),expected)
+            self.assertNotIn("idle",result)
+            self.assertEqual(self.trace["reports"],[packet("12 07")])
+
     def test_fast_battery(self):
         data = fixture()
         data["devices"].append(dict(data["devices"][0], page=0xff01))
@@ -174,6 +183,20 @@ class Probe(unittest.TestCase):
         self.assertEqual(result["issues"]["profile"], "timeout")
         self.assertEqual(len(self.trace["reports"]), 6)
 
+    def test_sensor_capabilities_do_not_follow_angle_access(self):
+        data = fixture()
+        for index, milliseconds in [(2,12),(4,20),(7,32),(0xff,None)]:
+            with self.subTest(index=index):
+                mutate(data,"settings",{14:index})
+                reading=self.replay(data)
+                self.assertEqual(reading["debounce"],milliseconds)
+                limits=reading["capabilities"]
+                self.assertEqual(limits.get("sensor"),{"debounce":"readonly","lift":"calibration-risk"})
+                for key in ("debounce","lift"):
+                    self.assertNotIn(key,limits.get("editable",[]))
+                    self.assertNotIn(key,limits.get("writable",[]))
+                self.assertEqual(len(self.trace["reports"]),6)
+
     def test_rates_come_from_model_capabilities(self):
         self.assertEqual(self.replay(fixture())["capabilities"]["rates"], [125,250,500,1000])
 
@@ -186,6 +209,14 @@ class Probe(unittest.TestCase):
         for field in ("rate", "snap", "angle", "debounce", "profile", "activeStage",
                       "dpi.1", "dpi.2", "dpi.3", "dpi.4", "light", "dpiColors"):
             self.assertEqual(reply["issues"].get(field), "timeout", field)
+
+    def test_never_accept_a_different_profile_subcommand(self):
+        data = fixture()
+        mutate(data, "profile", {2: 1})
+        result = self.replay(data)
+        self.assertIsNone(result["profile"])
+        self.assertIsNone(result["activeStage"])
+        self.assertEqual(result["issues"]["profile"], "invalid-reply")
 
     def test_independent_sensor_and_profile_values(self):
         data = fixture()

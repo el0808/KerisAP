@@ -1,0 +1,43 @@
+
+> keris-ap-ui@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 43 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html  4,448.23 kB │ gzip: 2,893.72 kB
+dist/app.css       138.56 kB │ gzip:    83.62 kB
+dist/app.js        336.05 kB │ gzip:   157.55 kB
+✓ built in 678ms
+[构建位置已略去]
+[构建位置已略去]
+    Finished `release` profile [optimized] target(s) in 0.79s
+PASS Swift/UniFFI probe, scoped battery, ambiguous and invalid input
+PASS live stage semantics via replay, one profile query per request, invalid frames and closed stream
+............
+----------------------------------------------------------------------
+Ran 12 tests in 0.479s
+
+OK
+PASS no configuration operation in read-only bridge
+[临时签名路径] replacing existing signature
+[临时签名路径] replacing existing signature
+PASS relocated, signed app with native launcher, UI and probe
+....................
+----------------------------------------------------------------------
+Ran 20 tests in 0.762s
+
+OK
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.086s
+
+OK
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.360s
+
+OK
+[构建位置已略去]

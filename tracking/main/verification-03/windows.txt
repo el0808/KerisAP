@@ -1,0 +1,51 @@
+PASS exact ASUS support link only, trusted user navigation required
+PASS local-only bridge, version, unknown operations, no hardware fallback
+PASS launch, open once, close and reopen, terminate
+PASS full snapshot, menu push, unplug, partial data, revisions, close
+PASS menu-only battery, unknown vs zero, sleep, disconnect, ambiguity, errors, coalescing
+PASS disconnect cancels blocked read, attach, sleep/wake, shutdown
+PASS preview cannot access the native bridge
+[临时签名路径] replacing existing signature
+[临时签名路径] replacing existing signature
+[临时启动容器] sandbox_extension_issue_file_to_process failed (Operation not permitted)
+PASS standalone launch resolves bundled helper and requests battery only
+PASS app practice, debounce, binding, simulated Mac action, profiles, Logo, power, reopen and unchanged source
+PASS native one-shot candidate bindings and independent dongle and Omni observations
+PASS native practice menu opens once, starts fresh and keeps the original session independent
+PASS non-active DPI edit, cross-page draft, revert
+PASS native Logo off preview preserves other settings and never requires a write
+PASS file-backed application rate
+PASS file-backed application dpi
+PASS file-backed application stage
+PASS file-backed application snap
+PASS file-backed application angle
+PASS file-backed application power
+PASS file-backed application low
+PASS file-backed application unconfirmed
+PASS file-backed application mixed
+PASS Mac preferences isolated from mouse settings, native replay only
+PASS full replay path for side-button identities, dedicated receiver, Omni, missing pairing, back to USB
+PASS performance
+PASS buttons
+PASS side-4
+PASS side-5
+PASS lights
+PASS power
+PASS firmware
+PASS non-active DPI edit, cross-page draft, revert
+PASS native Logo off preview preserves other settings and never requires a write
+PASS file-backed application rate
+PASS file-backed application dpi
+PASS file-backed application stage
+PASS file-backed application snap
+PASS file-backed application angle
+PASS file-backed application power
+PASS file-backed application low
+PASS file-backed application unconfirmed
+PASS file-backed application mixed
+PASS Mac preferences isolated from mouse settings, native replay only
+PASS full replay path for side-button identities, dedicated receiver, Omni, missing pairing, back to USB
+PASS local preferences survive WebView release and reopen
+PASS replay: menu, real UI, five pages, both side keys, battery, reopen
+PASS native model views and highlights
+PASS native DPI input receives 450 from inactive start, keeps stage 2 across tabs

@@ -9,6 +9,8 @@ echo '<meta charset=utf-8><body>未连接设备</body>' > "$tmp/dist/index.html"
 app="$tmp/Keris AP.app"
 test -x "$app/Contents/MacOS/KerisAP"
 cmp "$tmp/dist/index.html" "$app/Contents/Resources/Web/index.html"
-[[ "$(plutil -extract LSUIElement raw "$app/Contents/Info.plist")" == "true" ]]
+test "$(plutil -extract LSUIElement raw "$app/Contents/Info.plist")" = "true"
+test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "0.3.2"
+test "$(plutil -extract CFBundleVersion raw "$app/Contents/Info.plist")" = "7"
 codesign --verify --strict --deep "$app"
 echo 'PASS menu-only application bundle, relative web assets and ad-hoc signature'

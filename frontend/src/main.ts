@@ -5,6 +5,7 @@ import {demonstration} from './demo'
 import {mountPanel} from './panel.js'
 import './design.css'
 import './app.css'
+import './preferences.css'
 
 const app=createApp({
   setup(){
@@ -15,7 +16,7 @@ const app=createApp({
     let cleanup:()=>void
     onMounted(()=>{
       // Keep the large geometry buffers outside Vue's reactive graph.
-      const panel=mountPanel(root.value,{demo,refresh:session.refresh})
+      const panel=mountPanel(root.value,{demo,refresh:session.refresh,submit:session.submit,startNewSession:session.startNewSession})
       if(demo){
         panel.update(demonstration(query))
         cleanup=panel.dispose
@@ -35,3 +36,4 @@ const app=createApp({
 })
 app.use(createPinia())
 app.mount('#app')
+window.addEventListener('pagehide',event=>{if(!event.persisted)app.unmount()})

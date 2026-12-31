@@ -51,8 +51,40 @@ test('an explicit power capability removal hides the battery and leaves the remo
  await settle(page)
  assert.equal(await page.locator('[data-do=tab][data-v="3"]').count(),0)
  assert.equal(await page.locator('[data-pct]').count(),0)
+ assert.doesNotMatch(await page.locator('main').innerText(),/充电中/)
  assert.equal(await page.locator('.values .digit').count(),4)
  assert.deepEqual(calls,[{v:1,op:'snapshot'}])
  assert.deepEqual(errors,[])
  await page.close()
+})
+
+test('a design preset changes type, tile angle, spacing and timing without any extra device access',async t=>{
+ const sample={...fixture,capabilities:{rates:[250,500]}}
+ const styles=[]
+ for(const query of ['?demo=1','?demo=1&theme=ice','?theme=ice']){
+  const {page,calls,errors}=await open(browser,query,sample)
+  t.after(()=>page.close())
+  await page.locator('[data-do=tab][data-v="0"]').click()
+  styles.push(await page.locator('.shell').evaluate(node=>[
+    getComputedStyle(node).fontFamily,
+    getComputedStyle(node.querySelector('.slope')).transform,
+    getComputedStyle(node.querySelector('.forms')).marginLeft,
+    getComputedStyle(node).getPropertyValue('--page-duration')
+  ]))
+  assert.deepEqual(calls,query.includes('demo=1')?[]:[{v:1,op:'snapshot'}])
+  assert.deepEqual(errors,[])
+ }
+ assert.deepEqual(styles[2],styles[0])
+ assert.ok(styles[1].every((v,i)=>v&&v!==styles[0][i]),JSON.stringify(styles))
+})
+test('a missing paired power choice disables both controls and keeps the observed values visible',async t=>{
+ const reading={...fixture,capabilities:{editable:['idle','low'],writable:['idle','low'],power:true,
+    powerIdle:[1,3,5],powerLow:[20,30]}}
+ const {page,calls,errors}=await open(browser,'',reading)
+ t.after(()=>page.close())
+ await page.locator('[data-do=tab][data-v="3"]').click()
+ assert.equal(await page.getByRole('combobox').count(),0)
+ assert.match(await page.locator('main').innerText(),/3 分钟[\s\S]*10%/)
+ assert.deepEqual(calls,[{v:1,op:'snapshot'}])
+ assert.deepEqual(errors,[])
 })

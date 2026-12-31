@@ -1,0 +1,243 @@
+{
+  "animation": {
+    "keys": {
+      "fps": 59.67,
+      "p50ms": 17.0,
+      "p95ms": 18,
+      "maxms": 22,
+      "count": 63,
+      "missed60": 0
+    },
+    "front": {
+      "fps": 61.15,
+      "p50ms": 17,
+      "p95ms": 19,
+      "maxms": 19,
+      "count": 52,
+      "missed60": 0
+    },
+    "back": null,
+    "lighting": {
+      "fps": 59.27,
+      "p50ms": 17.0,
+      "p95ms": 19,
+      "maxms": 29,
+      "count": 63,
+      "missed60": 1
+    },
+    "power": {
+      "fps": 58.3,
+      "p50ms": 17.0,
+      "p95ms": 22,
+      "maxms": 37,
+      "count": 47,
+      "missed60": 2
+    },
+    "firmware": {
+      "fps": 59.34,
+      "p50ms": 17,
+      "p95ms": 19,
+      "maxms": 24,
+      "count": 48,
+      "missed60": 0
+    },
+    "return": {
+      "fps": 59.72,
+      "p50ms": 17,
+      "p95ms": 19,
+      "maxms": 21,
+      "count": 48,
+      "missed60": 0
+    },
+    "pulse": {
+      "fps": 29.99,
+      "p50ms": 33.0,
+      "p95ms": 35,
+      "maxms": 51,
+      "count": 127,
+      "missed60": 126
+    }
+  },
+  "cold": {
+    "count": 10,
+    "medianMs": 230.13,
+    "maxMs": 237.12,
+    "medianReadyMB": 292.604
+  },
+  "cycles": [
+    {
+      "count": 10,
+      "retainedViews": 0,
+      "totalMB": 27.919,
+      "gpuMB": 194.2,
+      "fds": 8,
+      "processes": [
+        "gpu",
+        "host"
+      ]
+    },
+    {
+      "count": 20,
+      "retainedViews": 0,
+      "totalMB": 28.247,
+      "gpuMB": 101.909,
+      "fds": 8,
+      "processes": [
+        "gpu",
+        "host"
+      ]
+    },
+    {
+      "count": 30,
+      "retainedViews": 0,
+      "totalMB": 28.444,
+      "gpuMB": 193.611,
+      "fds": 8,
+      "processes": [
+        "gpu",
+        "host"
+      ]
+    },
+    {
+      "count": 40,
+      "retainedViews": 0,
+      "totalMB": 29.296,
+      "gpuMB": 62.211,
+      "fds": 8,
+      "processes": [
+        "gpu",
+        "host"
+      ]
+    },
+    {
+      "count": 50,
+      "retainedViews": 0,
+      "totalMB": 29.427,
+      "gpuMB": 193.168,
+      "fds": 8,
+      "processes": [
+        "gpu",
+        "host"
+      ]
+    },
+    {
+      "count": 60,
+      "retainedViews": 0,
+      "totalMB": 29.541,
+      "gpuMB": 101.959,
+      "fds": 8,
+      "processes": [
+        "gpu",
+        "host"
+      ]
+    },
+    {
+      "count": 70,
+      "retainedViews": 0,
+      "totalMB": 29.558,
+      "gpuMB": 150.717,
+      "fds": 8,
+      "processes": [
+        "gpu",
+        "host"
+      ]
+    },
+    {
+      "count": 80,
+      "retainedViews": 0,
+      "totalMB": 28.526,
+      "gpuMB": 190.039,
+      "fds": 8,
+      "processes": [
+        "gpu",
+        "host"
+      ]
+    },
+    {
+      "count": 90,
+      "retainedViews": 0,
+      "totalMB": 28.575,
+      "gpuMB": 189.777,
+      "fds": 8,
+      "processes": [
+        "gpu",
+        "host"
+      ]
+    },
+    {
+      "count": 100,
+      "retainedViews": 0,
+      "totalMB": 28.64,
+      "gpuMB": 190.023,
+      "fds": 8,
+      "processes": [
+        "gpu",
+        "host"
+      ]
+    }
+  ],
+  "menu": {
+    "meanMB": 14.517,
+    "peakMB": 14.599,
+    "endMB": 14.599,
+    "gpuMeanMB": null,
+    "gpuSamples": 0,
+    "gpuPeakMB": null,
+    "gpuEndMB": null,
+    "seconds": 600.06,
+    "samples": 120,
+    "cpuPercent": 0.0196,
+    "roles": [
+      "host"
+    ]
+  },
+  "static": {
+    "static": {
+      "meanMB": 139.586,
+      "peakMB": 140.168,
+      "endMB": 140.07,
+      "gpuMeanMB": 18.367,
+      "gpuSamples": 61,
+      "gpuPeakMB": 18.367,
+      "gpuEndMB": 18.367,
+      "seconds": 300.29,
+      "samples": 61,
+      "cpuPercent": 0.1214,
+      "roles": [
+        "gpu",
+        "helper",
+        "host",
+        "network",
+        "web"
+      ],
+      "draws": 0
+    },
+    "power": {
+      "meanMB": 268.585,
+      "peakMB": 331.517,
+      "endMB": 194.76,
+      "gpuMeanMB": 115.194,
+      "gpuSamples": 25,
+      "gpuPeakMB": 277.988,
+      "gpuEndMB": 18.695
+    },
+    "firmware": {
+      "meanMB": 235.307,
+      "peakMB": 306.417,
+      "endMB": 166.546,
+      "gpuMeanMB": 100.146,
+      "gpuSamples": 26,
+      "gpuPeakMB": 203.9,
+      "gpuEndMB": 19.105
+    },
+    "returned": {
+      "meanMB": 239.315,
+      "peakMB": 291.392,
+      "endMB": 167.48,
+      "gpuMeanMB": 99.55,
+      "gpuSamples": 26,
+      "gpuPeakMB": 205.178,
+      "gpuEndMB": 19.514
+    }
+  }
+}

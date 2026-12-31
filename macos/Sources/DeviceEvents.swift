@@ -1,15 +1,14 @@
 import AppKit
 import IOKit
 
-enum DeviceEvent { case connect, disconnect, sleep, wake }
+enum DeviceEvent { case connect, disconnect, receiversChanged, sleep, wake }
 
-/// Listen only for the wired Keris AP USB service, never mouse movement.
+/// Listen for AP and receiver USB services, never mouse movement.
 @MainActor
 final class DeviceEvents: NSObject {
     private let send: (DeviceEvent) -> Void
     private var port: IONotificationPortRef?
-    private var attached: io_iterator_t = 0
-    private var removed: io_iterator_t = 0
+    private var notifications = [io_iterator_t: DeviceEvent]()
 
     init(send: @escaping (DeviceEvent) -> Void) {
         self.send = send
@@ -20,32 +19,35 @@ final class DeviceEvents: NSObject {
         guard let port = IONotificationPortCreate(kIOMainPortDefault) else { return }
         self.port = port
         IONotificationPortSetDispatchQueue(port, .main)
-        attached = subscribe(kIOFirstMatchNotification, port: port)
-        removed = subscribe(kIOTerminatedNotification, port: port)
+        for product in KerisAP.products {
+            let wired = product == KerisAP.wired
+            subscribe(kIOFirstMatchNotification, product: product, port: port, change: wired ? .connect : .receiversChanged)
+            subscribe(kIOTerminatedNotification, product: product, port: port, change: wired ? .disconnect : .receiversChanged)
+        }
     }
 
     @objc private func sleep() { send(.sleep) }
     @objc private func wake() { send(.wake) }
 
-    private func subscribe(_ event: String, port: IONotificationPortRef) -> io_iterator_t {
-        guard let matching = IOServiceMatching("IOUSBHostDevice") as NSMutableDictionary? else { return 0 }
-        matching["idVendor"] = 0x0b05
-        matching["idProduct"] = 0x1a66
+    private func subscribe(_ event: String, product: Int, port: IONotificationPortRef, change: DeviceEvent) {
+        guard let matching = IOServiceMatching("IOUSBHostDevice") as NSMutableDictionary? else { return }
+        matching["idVendor"] = KerisAP.vendor
+        matching["idProduct"] = product
         var iterator: io_iterator_t = 0
         let context = Unmanaged.passUnretained(self).toOpaque()
         let result = IOServiceAddMatchingNotification(port, event, matching, { context, iterator in
             guard let context else { return }
             MainActor.assumeIsolated {
                 let owner = Unmanaged<DeviceEvents>.fromOpaque(context).takeUnretainedValue()
-                if owner.drain(iterator) {
-                    owner.send(iterator == owner.attached ? .connect : .disconnect)
+                if let change = owner.notifications[iterator], owner.drain(iterator) {
+                    owner.send(change)
                 }
             }
         }, context, &iterator)
-        guard result == KERN_SUCCESS else { return 0 }
+        guard result == KERN_SUCCESS else { return }
         // Drain the initial result to arm notifications. Startup does a separate read.
+        notifications[iterator] = change
         _ = drain(iterator)
-        return iterator
     }
 
     private func drain(_ iterator: io_iterator_t) -> Bool {
@@ -61,8 +63,8 @@ final class DeviceEvents: NSObject {
 
     func stop() {
         NSWorkspace.shared.notificationCenter.removeObserver(self)
-        if attached != 0 { IOObjectRelease(attached); attached = 0 }
-        if removed != 0 { IOObjectRelease(removed); removed = 0 }
+        for iterator in notifications.keys { IOObjectRelease(iterator) }
+        notifications.removeAll()
         if let port {
             IONotificationPortDestroy(port)
             self.port = nil

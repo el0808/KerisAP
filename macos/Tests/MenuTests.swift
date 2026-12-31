@@ -52,6 +52,11 @@ extension WindowTests {
             const request = op => webkit.messageHandlers.keris.postMessage({v:1,op});
             const x = await request("snapshot");
             window.updates = [];
+            window.addEventListener("keris:refresh", e => {
+                e.preventDefault();
+                window.explicitRefresh = true;
+                request("refresh");
+            });
             window.addEventListener("keris:snapshot", e => updates.push(e.detail));
             window.lastRevision = x.revision;
             return x.v === 1 && x.status === "online" && x.battery === 86 && x.dpi[1] === 800
@@ -63,7 +68,7 @@ extension WindowTests {
         await until("多个设备")
         let pushed = try! await web.callAsyncJavaScript("""
             for (let i=0; i<50 && updates.length===0; i++) await new Promise(r => setTimeout(r,10));
-            return updates.length === 1 && updates[0].revision > lastRevision &&
+            return window.explicitRefresh && updates.length === 1 && updates[0].revision > lastRevision &&
                 updates[0].status === "ambiguous" && updates[0].battery === undefined;
         """, arguments: [:], in: nil, contentWorld: .page)
         check(pushed as? Bool == true, "manual menu refresh did not reach settings")

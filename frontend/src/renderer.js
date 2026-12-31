@@ -1,114 +1,13 @@
-import {feature, pages, thumbPose} from './features'
-import {kerisAP, assembly, partsFor} from './geometry.js'
+import {feature, physicalKey, poseFor} from './features'
+import {assembly} from './geometry.js'
+import {unpackCover} from './cover.js'
 import {emblem} from './artwork.js'
 export function makeViewer({s, get, shell, design, tints, on}){
  const pi=Math.PI, sin=Math.sin,cos=Math.cos,pow=Math.pow,abs=Math.abs,min=Math.min,max=Math.max
  const bound=(v,a,b)=>min(b,max(a,v)), mix=(a,b,t)=>a+(b-a)*t
  const curve=(a,b,x)=>{let t=bound((x-a)/(b-a),0,1);return t*t*(3-2*t)}
- const mesh=[[],[],[],[]]
+ const mesh=[] // Only the software fallback keeps CPU geometry after drawing.
  let layer=0
- // Score the back button without introducing a gap or a separate piece.
- // Split the triangles on planes parallel to the mark so that its width
- // stays constant through the rolled edges. Adjacent triangles share cuts.
- function scoreRearKey(p,faces){
-  const m=.635,scale=1/Math.hypot(1,m),half=.098,depth=.054
-  const dist=i=>scale*(p[6*i+1]-2.56+m*(p[6*i+2]-22.73))
-  for(const u of [-1,-.75,-.5,-.25,0,.25,.5,.75,1]){
-   const level=u*half,edges=new Map(),result=[]
-   function split(a,b){
-    const tag=min(a,b)*65536+max(a,b)
-    if(edges.has(tag))return edges.get(tag)
-    const t=(level-dist(a))/(dist(b)-dist(a)),next=p.length/6
-    for(let k=0;k<6;k++)p.push(mix(p[6*a+k],p[6*b+k],t))
-    edges.set(tag,next)
-    return next
-   }
-   for(let j=0;j<faces.length;j+=3){
-    const a=faces[j],b=faces[j+1],c=faces[j+2]
-    const A=dist(a)<level,B=dist(b)<level,C=dist(c)<level
-    if(A===B&&B===C){result.push(a,b,c);continue}
-    const i=A===B?c:B===C?a:b,k=A===B?a:B===C?b:c,l=A===B?b:B===C?c:a
-    const x=split(i,k),y=split(i,l)
-    result.push(i,x,y,x,k,l,x,l,y)
-   }
-   faces=result
-  }
-  for(let j=0;j<p.length;j+=6){
-   const r=dist(j/6)/half
-   if(abs(r)>1)continue
-   const h=.5*depth*(1+cos(pi*r)),dh=-.5*depth*pi*sin(pi*r)*scale/half
-   const a=p[j+3],b=p[j+4]-a*dh,c=p[j+5]-m*a*dh,L=Math.hypot(a,b,c)||1
-   p[j]+=h;p[j+3]=a/L;p[j+4]=b/L;p[j+5]=c/L
-  }
-  return faces
- }
- function surface(nx,ny,F,mat){
-  const cap=mat==='key4'||mat==='key5'
-  let p=[],faces=[]
-  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
-   let u=i/nx,v=j/ny,eps=.00008
-   const edgeV=cap?bound(v,.0006,.9994):v
-   const P=F(u,v),a=F(min(1,u+eps),edgeV),b=F(max(0,u-eps),edgeV),c=F(u,min(1,v+eps)),d=F(u,max(0,v-eps))
-   const A=a[0]-b[0],B=a[1]-b[1],C=a[2]-b[2],D=c[0]-d[0],E=c[1]-d[1],G=c[2]-d[2]
-   const X=B*G-C*E,Y=C*D-A*G,Z=A*E-B*D,L=Math.sqrt(X*X+Y*Y+Z*Z)||1
-   p.push(...P,X/L,Y/L,Z/L)
-   if(i&&j){const t=j*(nx+1)+i;faces.push(t-nx-2,t-nx-1,t,t-nx-2,t,t-1)}
-  }
-  if(cap){
-   // Both poles and the perimeter wrap share indices in the exported mesh.
-   const vertex=i=>i<=nx?0:i>=ny*(nx+1)?ny*(nx+1):i%(nx+1)===nx?i-nx:i
-   const joined=[]
-   for(let j=0;j<faces.length;j+=3){
-    const a=vertex(faces[j]),b=vertex(faces[j+1]),c=vertex(faces[j+2])
-    if(a!==b&&b!==c&&a!==c)joined.push(a,b,c)
-   }
-   faces=mat==='key5'?scoreRearKey(p,joined):joined
-  }
-  mesh[layer].push({verts:new Float32Array(p),idx:new Uint16Array(faces),mat})
- }
- // Reconcile tangents where the crown turns down into the sides. The
- // area weighting keeps narrow bands of dense samples from bending highlights.
- surface.fair=()=>{
-  const patches=mesh[0].filter(p=>p.mat==='palm')
-  const cells=new Map(),unit=2.2,inv=1/unit,R=4.65,rr=R*R
-  const key=(x,y,z)=>Math.floor(x*inv)+128*Math.floor(y*inv)+16384*Math.floor(z*inv)
-  for(const {verts:p,idx:f} of patches)for(let j=0;j<f.length;j+=3){
-   const i=6*f[j],b=6*f[j+1],c=6*f[j+2]
-   const X=(p[i]+p[b]+p[c])/3,Y=(p[i+1]+p[b+1]+p[c+1])/3,Z=(p[i+2]+p[b+2]+p[c+2])/3
-   const a1=p[b]-p[i],a2=p[b+1]-p[i+1],a3=p[b+2]-p[i+2]
-   const b1=p[c]-p[i],b2=p[c+1]-p[i+1],b3=p[c+2]-p[i+2]
-   const x=a2*b3-a3*b2,y=a3*b1-a1*b3,z=a1*b2-a2*b1
-   const area=Math.sqrt(x*x+y*y+z*z)
-   if(area<1e-8)continue
-   const n=key(X,Y,Z)
-   let list=cells.get(n)
-   if(!list)cells.set(n,list=[])
-   list.push(X,Y,Z,x,y,z)
-  }
-  for(const {verts:p} of patches)for(let j=0;j<p.length;j+=6){
-   const x=p[j],y=p[j+1],z=p[j+2],a=p[j+3],b=p[j+4],c=p[j+5]
-   const w=curve(12,24,abs(x))*curve(-11,2,y)+curve(36,53,y)*(1-curve(12,24,abs(x)))
-   if(w<.01)continue
-   let X=0,Y=0,Z=0
-   const cell=key(x,y,z)
-   for(let k=-2;k<=2;k++)for(let l=-2;l<=2;l++)for(let m=-2;m<=2;m++){
-    const v=cells.get(cell+k*16384+l*128+m)
-    if(!v)continue
-    for(let i=0;i<v.length;i+=6){
-     const dx=x-v[i],dy=y-v[i+1],dz=z-v[i+2],q=1-(dx*dx+dy*dy+dz*dz)/rr
-     if(q<=0)continue
-     const t=(a*v[i+3]+b*v[i+4]+c*v[i+5]<0?-1:1)*q*q*q
-     X+=v[i+3]*t;Y+=v[i+4]*t;Z+=v[i+5]*t
-    }
-   }
-   const d=Math.hypot(X,Y,Z)||1
-   X=mix(a,X/d,w);Y=mix(b,Y/d,w);Z=mix(c,Z/d,w)
-   const r=Math.hypot(X,Y,Z)||1
-   p[j+3]=X/r;p[j+4]=Y/r;p[j+5]=Z/r
-  }
- }
- kerisAP(surface)
- const hardware=partsFor('full',assembly(mesh[0],false))
  const colors={
   key1:[33,33,37],key2:[33,33,37],palm:[20,20,23],groove:[6,6,8],flank:[32,32,36],center:[20,20,23],socket:[68,70,73],badge:[70,80,92],rimWheel:[77,78,82],
   base:[23,24,27],dark:[19,24,32],metal:[145,156,162],key4:[32,32,35],key5:[32,32,35],wheel:[69,68,68],
@@ -116,24 +15,41 @@ export function makeViewer({s, get, shell, design, tints, on}){
   chip:[109,19,38],chipTop:[241,25,54],pin:[252,205,178],etch:[36,6,11]
  }
  const alias={board:'pcb',core:'dark',gold:'copper',red:'switch',ruby:'switch',white:'switch',nickel:'metal',steel:'metal',solder:'metal',silk:'switch',cyan:'switch',led:'metal',bronze:'metal',axle:'switch'}
- mesh[0]=hardware.filter(p=>p.original)
- for(const p of hardware){
-  if(p.original||['Battery_label','Board_silkscreen','Underside_legend'].includes(p.group))continue
-  let mat=alias[p.mat]||'dark',pass=1
-  if(['Chassis','PTFE_glides','Receiver_bay','Sensor_window','Controls'].includes(p.group)){pass=0;mat=p.group==='PTFE_glides'?'sole':'base'}
-  if(p.group==='Battery_cage')mat=p.mat==='rib'?'holderEdge':'holder'
-  if(p.group==='Battery'){pass=2;mat='cell'}
-  if(p.group==='Battery_wires'){pass=2;mat=p.mat==='wireB'?'cellInk':'cellLead'}
-  if(p.group==='Optics'&& !['smoke','crystal'].includes(p.mat)){
-   pass=3
-   mat=p.mat==='steel'?'chipTop':p.mat==='epoxy'?'chip':['solder','nickel','gold'].includes(p.mat)?'pin':'etch'
+ function buildExterior(){
+  const cover=JSON.parse(document.getElementById('keris-cover').textContent)
+  return assembly({shell:unpackCover(cover)}).map(p=>p.original?p:{
+   verts:p.verts,idx:p.idx,mat:p.group==='PTFE_glides'?'sole':'base'
+  })
+ }
+ function buildInterior(){
+  const board=[],battery=[],controller=[]
+  for(const p of assembly()){
+   let mat=alias[p.mat]||'dark',pass=board
+   if(p.group==='Battery_cage')mat=p.mat==='rib'?'holderEdge':'holder'
+   if(p.group==='Battery'){pass=battery;mat='cell'}
+   if(p.group==='Battery_wires'){pass=battery;mat=p.mat==='wireB'?'cellInk':'cellLead'}
+   if(p.group==='Optics'&&!['smoke','crystal'].includes(p.mat)){
+    pass=controller
+    mat=p.mat==='steel'?'chipTop':p.mat==='epoxy'?'chip':['solder','nickel','gold'].includes(p.mat)?'pin':'etch'
+   }
+   pass.push({verts:p.verts,idx:p.idx,mat})
   }
-  mesh[pass].push({verts:p.verts,idx:p.idx,mat})
+  return [board,battery,controller]
+ }
+ function ensureMeshes(target,transparent,store){
+  if(!target.length)target.push(store(buildExterior()))
+  if(transparent&&target.length===1)for(const group of buildInterior())target.push(store(group))
  }
  function initGPU(canvas){
-  const gl=canvas.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true,powerPreference:'low-power'})
+  const gl=canvas.getContext('webgl2',{antialias:false,depth:false,alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true,powerPreference:'low-power'})
   if(!gl)return null
   const G=gl
+  // The first texture units have the same order as buildExterior/buildInterior.
+  // Additional targets share a geometry pass with the layer they describe.
+  const units=['body','board','pack','optic','details','charge']
+  const unit=Object.fromEntries(units.map((name,i)=>[name,i]))
+  const maskOf={[unit.body]:unit.details,[unit.pack]:unit.charge}
+  const needsMips=i=>i===unit.optic
   function program(vs,fs){
    const shader=(kind,src)=>{
     const sh=gl.createShader(kind)
@@ -204,7 +120,7 @@ export function makeViewer({s, get, shell, design, tints, on}){
    float H=0.,noise=2.9,bounce=0.,rim=pow(1.-face,3.);
    traits=vec4(0.);
    float logo=0.;
-   if(groupId==0){
+   if(groupId==${unit.body}){
     bool top=id==1||id==2;
     bool side=id==7;
     bool cap=id==4||id==5;
@@ -270,13 +186,13 @@ export function makeViewer({s, get, shell, design, tints, on}){
    }else{
     H=123.*pow(max(0.,dot(n,vec3(-.42,-.44,.794))),38.)+90.*pow(max(0.,dot(n,vec3(.46,-.46,.76))),29.)+68.*pow(1.-min(1.,abs(w)),4.)+42.*pow(max(0.,dot(n,vec3(.68,.22,.699))),19.)+32.*pow(max(0.,dot(n,vec3(-.76,.29,.58))),14.);
     if(id==13)traits=vec4(clamp((16.54-P.y)/32.12,0.,1.),L*.5,H/255.,1.);
-    if(groupId==3){
+    if(groupId==${unit.optic}){
      if(id==14){L*=.76;H*=.10;}
      else if(id==15){L=.42+.6*L;H*=.23;}
     }
    }
    vec3 rgb=pigment.rgb*L+vec3(H,H*1.018,H*1.057)+vec3(bounce,bounce*.04,bounce*.12)+grain(P)*noise;
-   if(groupId==0&&(id>=1&&id<=5||id==10)){
+   if(groupId==${unit.body}&&(id>=1&&id<=5||id==10)){
     bool thumbFocus=style.z>3.5;
     bool activeKey=abs(style.z-float(id==10?3:id))<.1;
     float strength=thumbFocus?(activeKey ? .94 : ((id==4||id==5) ? .09 : 0.)):(activeKey ? .81 : .36);
@@ -321,10 +237,9 @@ export function makeViewer({s, get, shell, design, tints, on}){
     base=over(base,color(o.rgb,o.a*(.15*glass+.85*chip)));
    }
    vec4 shell=texture(body,uv),mat=texture(details,uv);
-   float shine=textureLod(details,uv,angle.z-.72).g*.75+textureLod(details,uv,angle.z+.38).g*.55;
+   // Confine emission to the supersampled emblem. The adjacent ABS is matte.
    vec3 ink=mix(vec3(.21,.23,.24),min(led.rgb+vec3(.08),vec3(1.)),led.a);
    vec3 face=mix(shell.rgb,ink,mat.g);
-   face+=led.rgb*shine*led.a*(.12+.54*angle.y)*(1.-mat.g);
    vec3 clearShell=vec3(.44,.537,.698)+mat.b*vec3(.318,.286,.27);
    base=over(base,color(mix(face,clearShell,glass),shell.a*mix(1.,mat.r,glass)));
    outColor=base;
@@ -333,38 +248,41 @@ export function makeViewer({s, get, shell, design, tints, on}){
   const uniforms=(p,names)=>Object.fromEntries(names.split(' ').map(key=>[key,gl.getUniformLocation(p,key)]))
   const U=uniforms(surface,'rot proj groupId style emblemMap'),F=uniforms(finish,'state led angle shadow lowCharge')
   gl.useProgram(finish)
-  const units=['body','board','pack','optic','details','charge']
   units.forEach((k,i)=>gl.uniform1i(gl.getUniformLocation(finish,k),i))
-  // Upload opaque meshes in four batches. The film on the palm is sampled in surface space.
+  // Upload each group once, the first time it becomes visible.
   const tags={key1:1,key2:2,wheel:3,key4:4,key5:5,palm:6,flank:7,center:8,groove:9,rimWheel:10,metal:11,base:12,cell:13,etch:14,chipTop:15}
   function batch(list){
    list=list.filter(p=>p.mat!=='badge')
    let vc=0,ic=0
    for(const p of list){vc+=p.verts.length/6;ic+=p.idx.length}
-   const v=new Float32Array(vc*10),ix=new Uint32Array(ic)
+   // Positions and normals stay Float32. Tint and material ID are exact
+   // byte values. WebGL widens them for the shader without normalizing.
+   const v=new Float32Array(vc*7),tint=new Uint8Array(v.buffer),ix=new Uint32Array(ic)
    let count=0,j=0
    for(const {verts:q,idx,mat} of list){
     const offset=count,tag=tags[mat]||0,rgb=colors[mat]
     for(let k=0;k<q.length;k+=6){
-     const d=10*count++
+     const d=7*count++,c=4*d+24
      for(let r=0;r<6;r++)v[d+r]=q[k+r]
-     v[d+6]=rgb[0];v[d+7]=rgb[1];v[d+8]=rgb[2];v[d+9]=tag
+     tint[c]=rgb[0];tint[c+1]=rgb[1];tint[c+2]=rgb[2];tint[c+3]=tag
     }
     for(let i=0;i<idx.length;i++)ix[j++]=idx[i]+offset
    }
-   const vao=gl.createVertexArray()
+   const vao=gl.createVertexArray(),buffers=[]
    gl.bindVertexArray(vao)
    for(const [buf,arr] of [[G.ARRAY_BUFFER,v],[G.ELEMENT_ARRAY_BUFFER,ix]]){
-    gl.bindBuffer(buf,gl.createBuffer());gl.bufferData(buf,arr,G.STATIC_DRAW)
+    const handle=gl.createBuffer()
+    buffers.push(handle)
+    gl.bindBuffer(buf,handle);gl.bufferData(buf,arr,G.STATIC_DRAW)
    }
    for(let i=0;i<3;i++){
     gl.enableVertexAttribArray(i)
-    gl.vertexAttribPointer(i,i===2?4:3,G.FLOAT,false,40,12*i)
+    gl.vertexAttribPointer(i,i===2?4:3,i===2?G.UNSIGNED_BYTE:G.FLOAT,false,28,12*i)
    }
    gl.bindVertexArray(null)
-   return {vao,count:ic}
+   return {vao,buffers,count:ic}
   }
-  const batches=mesh.map(batch)
+  const batches=[]
   function texture(mip){
    const t=gl.createTexture()
    gl.bindTexture(G.TEXTURE_2D,t)
@@ -381,25 +299,53 @@ export function makeViewer({s, get, shell, design, tints, on}){
   g.fillStyle='black';g.fillRect(0,0,1088,608)
   g.scale(8,8);g.translate(4,4);g.fillStyle='white';g.fill(new Path2D(emblem))
   const tex=texture(true)
-  gl.texImage2D(G.TEXTURE_2D,0,G.RGBA,G.RGBA,G.UNSIGNED_BYTE,maskCanvas)
+  gl.texImage2D(G.TEXTURE_2D,0,G.R8,G.RED,G.UNSIGNED_BYTE,maskCanvas)
+  maskCanvas.width=maskCanvas.height=0
   gl.generateMipmap(G.TEXTURE_2D)
-  const layers=units.map((_,i)=>texture(i===3||i===4)),fb=gl.createFramebuffer(),depth=gl.createRenderbuffer()
+  const layers=[],layerSizes=[]
+  let fb=null,depth=null,idle=0
+  // The canvas preserves the final composite. Only the intermediate layer
+  // textures and depth storage are expendable once the pose is stationary.
+  function cancelIdle(){
+   if(idle)clearTimeout(idle)
+   idle=0
+  }
+  function scheduleRelease(){
+   if(fb&&!idle)idle=setTimeout(releaseTargets,8000)
+  }
+  function releaseTargets(){
+   cancelIdle()
+   if(fb)gl.deleteFramebuffer(fb)
+   if(depth)gl.deleteRenderbuffer(depth)
+   layers.forEach(t=>gl.deleteTexture(t))
+   fb=depth=null
+   layers.length=layerSizes.length=0
+   size=0
+   seen=[]
+  }
+  function ensureLayer(i){
+   if(layerSizes[i]===N)return
+   layers[i]??=texture(needsMips(i))
+   gl.bindTexture(G.TEXTURE_2D,layers[i])
+   gl.texImage2D(G.TEXTURE_2D,0,G.RGBA8,N,N,0,G.RGBA,G.UNSIGNED_BYTE,null)
+   layerSizes[i]=N
+  }
   const attach=(n,obj)=>gl.framebufferTexture2D(G.FRAMEBUFFER,G.COLOR_ATTACHMENT0+n,G.TEXTURE_2D,obj,0)
-  let size=0,seen=[],lastView=''
-  function render(level){
-   const orient=[pose[0],pose[1],zoom,keys,lights].join(',')
-   const id=[orient,glass,cell,chip,keys?selected:0,lightPower,...glowColor,glass?level:0,N].join(':')
-   if(id===lastView)return
-   lastView=id
+  let size=0,seen=[]
+  function render(level,orient){
+   cancelIdle()
+   const count=glass>.001?unit.optic+1:1
+   gl.activeTexture(G.TEXTURE0)
+   ensureMeshes(batches,count>1,batch)
+   for(let i=0;i<count;i++){
+    ensureLayer(i)
+    if(maskOf[i]!=null)ensureLayer(maskOf[i])
+   }
    if(size!==N){
     size=N;seen=[]
-    canvas.width=canvas.height=N
-    gl.activeTexture(G.TEXTURE0)
-    for(let i=0;i<layers.length;i++){
-     gl.bindTexture(G.TEXTURE_2D,layers[i])
-     gl.texImage2D(G.TEXTURE_2D,0,G.RGBA8,N,N,0,G.RGBA,G.UNSIGNED_BYTE,null)
-     if(i===3||i===4)gl.generateMipmap(G.TEXTURE_2D)
-    }
+    if(canvas.width!==N||canvas.height!==N)canvas.width=canvas.height=N
+    fb??=gl.createFramebuffer()
+    depth??=gl.createRenderbuffer()
     gl.bindRenderbuffer(G.RENDERBUFFER,depth)
     gl.renderbufferStorage(G.RENDERBUFFER,G.DEPTH_COMPONENT24,N,N)
     gl.bindFramebuffer(G.FRAMEBUFFER,fb)
@@ -413,10 +359,10 @@ export function makeViewer({s, get, shell, design, tints, on}){
    gl.uniform3f(U.style,keys,lights,selected)
    gl.activeTexture(G.TEXTURE0);gl.bindTexture(G.TEXTURE_2D,tex)
    gl.uniform1i(U.emblemMap,0)
-   for(let i=0;i<(glass>.001?4:1);i++){
-    const key=i===0&&keys?orient+':'+selected:orient
+   for(let i=0;i<count;i++){
+    const key=i===unit.body&&keys?orient+':'+selected:orient
     if(seen[i]===key)continue
-    const meta=i===0?layers[4]:i===2?layers[5]:null
+    const meta=maskOf[i]==null?null:layers[maskOf[i]]
     attach(0,layers[i]);attach(1,meta)
     gl.drawBuffers([G.COLOR_ATTACHMENT0,meta?G.COLOR_ATTACHMENT1:G.NONE])
     gl.clear(G.COLOR_BUFFER_BIT|G.DEPTH_BUFFER_BIT)
@@ -424,16 +370,17 @@ export function makeViewer({s, get, shell, design, tints, on}){
     const data=batches[i]
     gl.bindVertexArray(data.vao)
     gl.drawElements(G.TRIANGLES,data.count,G.UNSIGNED_INT,0)
-    if(i===3||i===0){
-     gl.bindTexture(G.TEXTURE_2D,layers[i===0?4:3]);gl.generateMipmap(G.TEXTURE_2D);gl.bindTexture(G.TEXTURE_2D,tex)
+    if(needsMips(i)){
+     gl.bindTexture(G.TEXTURE_2D,layers[i]);gl.generateMipmap(G.TEXTURE_2D);gl.bindTexture(G.TEXTURE_2D,tex)
     }
     seen[i]=key
    }
    gl.bindVertexArray(null)
    gl.bindFramebuffer(G.FRAMEBUFFER,null);gl.disable(G.DEPTH_TEST)
    gl.useProgram(finish)
-   for(let i=0;i<layers.length;i++){
-    gl.activeTexture(G.TEXTURE0+i);gl.bindTexture(G.TEXTURE_2D,layers[i])
+   for(let i=0;i<units.length;i++){
+    // Bind a complete texture even for samplers behind the glass branch.
+    gl.activeTexture(G.TEXTURE0+i);gl.bindTexture(G.TEXTURE_2D,layers[i]||tex)
    }
    gl.uniform4f(F.state,glass,cell,chip,level)
    gl.uniform1i(F.lowCharge,s.lowCharge?1:0)
@@ -442,28 +389,58 @@ export function makeViewer({s, get, shell, design, tints, on}){
    const turn=Math.atan2(sinE*cosY,sinY)
    gl.uniform4f(F.shadow,cos(turn),sin(turn),cosE,sinE)
    gl.drawArrays(G.TRIANGLES,0,3)
+   if(!motion&&!animatesLogo(get())&&pulseStart===null)scheduleRelease()
   }
-  return {render,gl}
+  function dispose(){
+   gl.useProgram(null)
+   for(const {vao,buffers} of batches){
+    gl.deleteVertexArray(vao)
+    for(const buffer of buffers)gl.deleteBuffer(buffer)
+   }
+   releaseTargets()
+   gl.deleteTexture(tex)
+   gl.deleteProgram(surface)
+   gl.deleteProgram(finish)
+  }
+  return {render,dispose,cancelIdle,scheduleRelease}
  }
 
- let cv=document.createElement('canvas'),gpu=null,ctx
- const buffer=document.createElement('canvas'),buf=buffer.getContext('2d')
+ let cv=document.createElement('canvas'),gpu=null,ctx,lastView=''
+ const canTrigger=()=>s.tab===feature.lighting&&!s.prefs&&get()?.light==='react'&&get().intensity>0
  function identify(){
-  cv.className='threeMouse';cv.setAttribute('aria-label','ROG Keris Wireless AimPoint V7 整机模型，视角随标签切换');cv.setAttribute('role','img')
+  const trigger=canTrigger()
+  cv.className='threeMouse'
+  cv.setAttribute('role',trigger?'button':'img')
+  cv.setAttribute('aria-label',trigger?'预览 Logo 触发灯效':'ROG Keris Wireless AimPoint V7 整机模型，视角随标签切换')
+  cv.style.pointerEvents=trigger?'auto':''
+  cv.style.cursor=trigger?'pointer':''
+  if(trigger){
+   cv.tabIndex=0
+   cv.title='点击预览 Logo 触发灯效'
+  }else{
+   cv.removeAttribute('tabindex')
+   cv.removeAttribute('title')
+  }
  }
- try{gpu=initGPU(cv)}catch(error){console.warn('3D acceleration unavailable',error.message)}
- if(!gpu){cv=document.createElement('canvas');ctx=cv.getContext('2d')}
- identify()
- if(gpu)cv.addEventListener('webglcontextlost',()=>{
-  if(!gpu)return
+ function useSoftware(){
+  gpu?.cancelIdle()
   const previous=cv;gpu=null;cv=document.createElement('canvas');identify()
-  ctx=cv.getContext('2d');N=0;previous.replaceWith(cv);paint()
- },{once:true})
+  ctx=cv.getContext('2d');N=0;lastView='';previous.replaceWith(cv)
+ }
+ function prepare(){
+  try{gpu=initGPU(cv)}catch(error){console.warn('3D acceleration unavailable',error.message)}
+  if(!gpu)return useSoftware()
+  cv.addEventListener('webglcontextlost',()=>{
+   if(!gpu)return
+   useSoftware()
+   paint()
+  },{once:true})
+ }
  const bloom=document.createElement('canvas'),aura=bloom.getContext('2d')
  bloom.className='energyGlow';bloom.setAttribute('aria-hidden','true');bloom.hidden=true
  const storedLayers=[]
- let N=0,zbuffer,ledMask,img,data,sinY,cosY,sinE,cosE,zoom,persp=430,glass=0,keys=0,lights=0,cell=0,chip=0
- let glowColor=[56,161,255],lightPower=.8,selected=1,motion=0,viewTab=-1,intro=true
+ let N=0,zbuffer,img,data,sinY,cosY,sinE,cosE,zoom,persp=430,glass=0,keys=0,lights=0,cell=0,chip=0
+ let glowColor=[56,161,255],lightPower=.8,lightTime=0,selected=1,motion=0,viewTab=-1,intro=true
  let pose=[pi*.75,.63,0,0,0,0,0,1,0]
  const motionPreference=matchMedia('(prefers-reduced-motion: reduce)')
  let reduced=motionPreference.matches
@@ -477,6 +454,7 @@ export function makeViewer({s, get, shell, design, tints, on}){
  function spot(a,b,c){return Math.exp(-a*a-b*b-c*c)}
  function raster(obj){
   const {verts,idx,mat}=obj
+  const thumbFocus=physicalKey(selected)?.side
   const q=obj.screen||(obj.screen=new Float32Array(verts.length/6*10))
   const top=mat==='key1'||mat==='key2',switchCap=mat==='key4'||mat==='key5'
   const satin=mat==='palm',side=mat==='flank'
@@ -599,7 +577,7 @@ export function makeViewer({s, get, shell, design, tints, on}){
       if(level>0&&level<1&&abs(y-fillEnd)<.17){r+=42;g+=35;bl+=50}
      }
      if(key&&keys>.001){
-      const activeKey=key===selected,thumbFocus=selected>=4
+      const activeKey=key===selected
       const f=keys*(thumbFocus?(activeKey?.94:key>=4?.09:0):(activeKey?.81:.36))
       const tintLight=thumbFocus&&activeKey?mix(L,1,.40):L
       r=mix(r,235*tintLight+H,f);g=mix(g,15*tintLight+H,f);bl=mix(bl,42*tintLight+H,f)
@@ -617,7 +595,6 @@ export function makeViewer({s, get, shell, design, tints, on}){
       alpha=mix(1,strength,glass)
       r=mix(r,112+81*rim,glass);g=mix(g,137+73*rim,glass);bl=mix(bl,178+69*rim,glass)
      }
-     if(layer===0)ledMask[t]=led&&face>.25?1:0
      let pos=4*t
      data[pos]=r;data[pos+1]=g;data[pos+2]=bl;data[pos+3]=255*alpha
     }
@@ -634,7 +611,6 @@ export function makeViewer({s, get, shell, design, tints, on}){
   const size=416
   if(bloom.width!==size)bloom.width=bloom.height=size
   aura.clearRect(0,0,size,size)
-  if(cell<.005||!s.batteryPct)return
   const low=s.lowCharge
   const first=16.54-32.12*s.batteryPct/100
   function outline(yStart,zBase){
@@ -680,21 +656,23 @@ export function makeViewer({s, get, shell, design, tints, on}){
   aura.fill(face);aura.restore()
  }
  function paint(quick=false,time=performance.now()){
-  if(!cv.isConnected)return
+  if(!cv.isConnected||document.hidden)return
+  if(!gpu&&!ctx)prepare()
   const m=get()
   const css=cv.clientWidth||360
   const size=gpu?Math.round(bound(css*2.65,660,1280)):quick?Math.round(bound(css*1.55,390,650)):Math.round(bound(css*2.55,600,1120))
   if(gpu)N=size
   else{
    if(N!==size){
-    N=cv.width=cv.height=buffer.width=buffer.height=size
-    img=buf.createImageData(N,N);data=img.data;zbuffer=new Float32Array(N*N);ledMask=new Uint8Array(N*N)
+    N=cv.width=cv.height=size
+    img=ctx.createImageData(N,N);data=img.data;zbuffer=new Float32Array(N*N)
    }
-   ctx.clearRect(0,0,N,N)
   }
   sinY=sin(pose[0]);cosY=cos(pose[0]);sinE=sin(pose[1]);cosE=cos(pose[1])
   keys=pose[2];lights=pose[3];glass=pose[4];cell=pose[5];chip=pose[6]
-  const emit=cell>.005&&s.batteryPct>0
+  // The glow sits above the shell. Hide it on navigation while the 3D
+  // battery fades behind the shell for the rest of the camera move.
+  const emit=s.tab===feature.power&&!s.prefs&&cell>.005&&s.batteryPct>0
   if(bloom.hidden===emit)bloom.hidden=!emit
   cv.closest('.stage').querySelector('.racing').style.opacity=1-.86*glass
 
@@ -705,21 +683,32 @@ export function makeViewer({s, get, shell, design, tints, on}){
   const col=m.color||tints[m.hue]||'#000000'
   glowColor=[1,3,5].map(k=>parseInt(col.slice(k,k+2),16))
   lightPower=!m.light||m.light==='off'||m.light==='unknown'?0:m.intensity/100
-  if(m.light==='breathing')lightPower*=.58+.42*sin(time/495)
-  if(m.light==='color-cycle')glowColor=[0,2.094,4.189].map(t=>125+123*sin(time/670+t))
+  if(animatesLogo(m))lightTime=time
+  if(m.light==='breathing')lightPower*=.58+.42*sin(lightTime/495)
+  if(m.light==='color-cycle')glowColor=[0,2.094,4.189].map(t=>125+123*sin(lightTime/670+t))
+  if(m.light==='react'){
+   const fade=pulseStart==null?0:pulseTimer?1:1-curve(30,540,time-pulseStart)
+   lightPower*=fade
+   if(!fade)pulseStart=null
+  }
   if(m.light==='battery'&&s.batteryPct==null)lightPower=0
   if(m.light==='battery')glowColor=s.lowCharge?[255,18,48]:[45,248,147]
-  const ledStrength=(.15+.52*lights)*lightPower*(1-glass)
   if(emit)energyPass()
-  if(gpu)gpu.render(s.batteryPct==null?-1:s.batteryPct/100)
-  else{
-  ledMask.fill(0)
+  positionMarkers(css)
+  const level=s.batteryPct==null?-1:s.batteryPct/100
+  const orient=[pose[0],pose[1],zoom,keys,lights].join(',')
+  const id=[orient,glass,cell,chip,keys?selected:0,lightPower,...glowColor,glass?level:0,N].join(':')
+  if(id===lastView)return
+  lastView=id
+  if(gpu)return gpu.render(level,orient)
+  ensureMeshes(mesh,glass>.001,p=>p)
+  ctx.clearRect(0,0,N,N)
 
   ctx.save();ctx.translate(N*.51,N*.51+N*.132*cosE);ctx.rotate(Math.atan2(sinE*cosY,sinY))
   ctx.scale(N*(.49-.05*keys),N*.31*max(.62,sinE));let shadow=ctx.createRadialGradient(0,0,0,0,0,1)
   shadow.addColorStop(0,'rgba(0,0,0,.96)');shadow.addColorStop(.72,'rgba(0,0,0,.76)');shadow.addColorStop(1,'rgba(0,0,0,0)')
   ctx.fillStyle=shadow;ctx.globalAlpha=(1-.84*glass)*(1-.78*keys);ctx.fillRect(-1,-1,2,2);ctx.restore()
-  const cam=[N,pose[0],pose[1],zoom,keys,lights].join('/')
+  const cam=N+'/'+orient
   function pass(n,alpha){
    if(alpha<.003)return
    const key=cam+'|'+(n===0?[glass,selected,lightPower,...glowColor].join('/'):(n===2?s.batteryPct:''))
@@ -729,9 +718,8 @@ export function makeViewer({s, get, shell, design, tints, on}){
     for(const obj of mesh[n])raster(obj)
     if(rec.canvas.width!==N)rec.canvas.width=rec.canvas.height=N
     rec.canvas.getContext('2d').putImageData(img,0,0)
-    if(!n)rec.mask=ledMask.slice()
     rec.key=key
-   }else if(!n)ledMask.set(rec.mask)
+   }
    ctx.save();ctx.globalAlpha=alpha
    if(n===3&&chip>.1){
     ctx.shadowColor='#ff1e45';ctx.shadowBlur=N*.034
@@ -740,29 +728,18 @@ export function makeViewer({s, get, shell, design, tints, on}){
    ctx.restore()
   }
   pass(1,glass*.42);pass(2,glass*.11+cell*.89);pass(3,glass*.19+chip*.81);pass(0,1)
-  if(ledStrength>.01&&glass<.95){
-   data.fill(0)
-   for(let t=0;t<ledMask.length;t++)if(ledMask[t]){
-    const i=4*t;data[i]=glowColor[0];data[i+1]=glowColor[1];data[i+2]=glowColor[2];data[i+3]=255
-   }
-   buf.putImageData(img,0,0)
-   ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=ledStrength*.46
-   ctx.shadowColor='rgb('+glowColor.map(Math.round).join(',')+')'
-   ctx.shadowBlur=N*.012
-   ctx.drawImage(buffer,0,0)
-   ctx.restore()
-  }
-  }
-  const markers=[[-14,-34,25],[14,-34,25],[1.22,-34.5,32],[-30.7,-13.3,22.6],[-30.38,7.24,25.85]]
+ }
+ function positionMarkers(css){
   for(const node of cv.parentElement.querySelectorAll('[data-mark]')){
    const i=Number(node.dataset.mark)
-   const side=pose[8],thumb=i>=4
+   const key=physicalKey(i)
+   const side=pose[8],thumb=key.side
    const opacity=curve(.62,.99,keys)*(thumb?1:1-curve(.09,.52,side))
    node.hidden=opacity<.01
    node.style.pointerEvents=opacity>.52?'auto':'none'
    node.setAttribute('aria-pressed',String(i===selected))
    if(node.hidden)continue
-   const [X,Y]=project(...markers[i-1])
+   const [X,Y]=project(...key.anchor)
    const margin=min(N*.075,N*13/max(1,css))
    const rise=thumb?curve(.22,.96,side)*max(.175,48/css):0
    node.style.left=(100*bound(X,margin,N-margin)/N)+'%'
@@ -775,10 +752,35 @@ export function makeViewer({s, get, shell, design, tints, on}){
   }
  }
  let animation=0,start=0,from=pose.slice(),target=pose.slice(),last=0
+ let pulseStart=null,pulseTimer=0
+ function clearPulse(){
+  clearTimeout(pulseTimer)
+  pulseStart=null
+  pulseTimer=0
+ }
+ function trigger(){
+  if(!canTrigger()||document.hidden||!cv.isConnected)return
+  clearPulse()
+  pulseStart=performance.now()
+  // A short on/off preview avoids animation under reduced motion and
+  // repeated software rasterization when WebGL is unavailable.
+  if(reduced||!gpu)pulseTimer=setTimeout(()=>{clearPulse();paint()},250)
+  paint(!!motion,pulseStart)
+  scheduleFrame()
+ }
+ on(shell,'click',ev=>{if(ev.target===cv)trigger()})
+ on(shell,'keydown',ev=>{
+  if(ev.target!==cv||!canTrigger()||!['Enter',' '].includes(ev.key))return
+  ev.preventDefault()
+  if(!ev.repeat)trigger()
+ })
+ function animatesLogo(m){
+  return !reduced&&!s.prefs&&s.tab===feature.lighting&&m.intensity>0&&
+   (m.light==='breathing'||m.light==='color-cycle')
+ }
  function scheduleFrame(){
-  if(document.hidden||s.prefs||!cv.isConnected)return
-  const animateLight=!reduced&&s.tab===feature.lighting&&['breathing','color-cycle'].includes(get().light)
-  if(motion||animateLight)animation=requestAnimationFrame(frame)
+  if(animation||document.hidden||s.prefs||!cv.isConnected)return
+  if(motion||animatesLogo(get())||pulseStart!=null&&!pulseTimer)animation=requestAnimationFrame(frame)
  }
  function frame(ts){
   animation=0
@@ -788,23 +790,35 @@ export function makeViewer({s, get, shell, design, tints, on}){
    pose=from.map((x,i)=>mix(x,target[i],f))
    if(p===1)motion=0
    paint(!!motion,ts)
-  }else if(ts-last>(gpu?33:74)){last=ts;paint(true,ts)}
+  }else{
+   // Stay on the original cadence through quantized WebKit timestamps.
+   // Skip missed work on resume instead of replaying a backlog of frames.
+   const interval=gpu?1000/30:75
+   if(ts-last>=interval-1){
+    last=ts-last>=interval*2?ts:last+interval
+    paint(true,ts)
+   }
+  }
   scheduleFrame()
  }
  function move(){
   if(animation)cancelAnimationFrame(animation)
   animation=0
-  const next=s.tab===feature.buttons&&selected>=4?thumbPose:pages.find(page=>page.index===s.tab).pose
+  if(!canTrigger())clearPulse()
+  identify()
+  const next=poseFor(s.tab,selected)
   const needs=viewTab!==s.tab||target[8]!==next[8]
   if(needs){
    from=pose.slice();target=next.slice()
    const turn=2*pi
    from[0]-=Math.round((from[0]-target[0])/turn)*turn
    const insideMapping=viewTab===feature.buttons&&s.tab===feature.buttons
-   motion=intro||reduced?0:insideMapping?Math.max(220,Math.round(820*Math.abs(target[8]-from[8])**.55)):s.tab===feature.buttons||viewTab===feature.buttons?1040:780
+   const {side,buttons,page}=design.duration
+   motion=intro||reduced?0:insideMapping?Math.max(220,Math.round(side*Math.abs(target[8]-from[8])**.55)):s.tab===feature.buttons||viewTab===feature.buttons?buttons:page
    if(!motion)pose=target.slice()
    start=performance.now();viewTab=s.tab;intro=false
   }
+  bloom.style.animationPlayState=document.hidden||s.prefs?'paused':''
   paint(!!motion)
   scheduleFrame()
  }
@@ -816,7 +830,7 @@ export function makeViewer({s, get, shell, design, tints, on}){
   move()
  }
  function choose(i){
-  if(s.tab!==feature.buttons||s.prefs||selected===i||![1,2,3,4,5].includes(i))return
+  if(s.tab!==feature.buttons||s.prefs||selected===i||!physicalKey(i))return
   selected=s.mapKey=i
   shell.querySelectorAll('[data-maprow]').forEach(row=>{
    const active=+row.dataset.maprow===i
@@ -827,12 +841,27 @@ export function makeViewer({s, get, shell, design, tints, on}){
  }
  let pending=0
  function queue(){
-  if(!pending)pending=requestAnimationFrame(()=>{pending=0;paint()})
+  if(!pending&&cv.isConnected&&!document.hidden)pending=requestAnimationFrame(()=>{pending=0;paint()})
  }
  function stop(){
+  clearPulse()
+  bloom.style.animationPlayState='paused'
   if(pending)cancelAnimationFrame(pending)
   if(animation)cancelAnimationFrame(animation)
   animation=pending=0
+  gpu?.scheduleRelease()
+ }
+ function dispose(){
+  stop()
+  gpu?.dispose()
+  gpu=null
+  for(const surface of [cv,bloom,...storedLayers.map(rec=>rec.canvas)]){
+   if(!surface)continue
+   surface.remove()
+   surface.width=surface.height=0
+  }
+  mesh.length=storedLayers.length=0
+  img=data=zbuffer=null
  }
  function resume(){
   if(!cv.isConnected||document.hidden)return
@@ -846,6 +875,6 @@ export function makeViewer({s, get, shell, design, tints, on}){
   resume()
  })
  on(document,'visibilitychange',()=>document.hidden?stop():resume())
- return {attach,choose,queue,move,stop}
+ return {attach,choose,queue,move,stop,dispose}
 }
 

@@ -4,6 +4,9 @@ from pathlib import Path
 import subprocess
 import sys
 
+if not __debug__:
+    raise SystemExit("Validation needs Python assertions. Unset PYTHONOPTIMIZE and omit -O.")
+
 root = Path(__file__).resolve().parents[1]
 reader = Path(sys.argv[1]) if len(sys.argv) > 1 else root / ".build/keris-probe"
 fixtures = root / "device/tests/fixtures"

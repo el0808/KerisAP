@@ -1,0 +1,111 @@
+PASS invalid launch parameters fail closed and practice sessions have independent lifetimes
+PASS no unsupported paired power value sneaks into a single-field change
+PASS receiver events coalesce and do not invalidate wired edits
+PASS reopening preferences during opt-in reflects the final result once
+PASS reading an external permission change cannot overwrite the other preference
+PASS isolated preference domain over binary plist upgrade and opt-out before removal
+PASS preference whitelist, default isolation and independent login persistence
+PASS opt-in only, notification denial and independent local state
+PASS actual device threshold, same-device fallback, charging, sustained low and recovery
+PASS busy changes and late notification or authorization after termination
+PASS in-memory replay preferences survive a window and never cross app instances
+PASS unbundled process isolation and pending login approval
+PASS notification changes and denial retain pending login approval until cancelled
+PASS receiver-only identity, isolated read-only wireless replay, version provenance, no USB fallback
+PASS opt-in Mac action on confirmed physical source, swapped onboard actions
+PASS ambiguous, unverified, primary, unrelated and non-replay clicks remain untouched
+PASS denied, unavailable or revoked Mac action leaves the onboard click alone
+PASS disconnect, sleep, profile, device and original action invalidate stale local bindings
+PASS late approval cannot bind a reconnected device
+PASS per-button restore, grant changes and quit during a permission request
+PASS changed onboard action invalidates only that physical source
+PASS settings and menu-only action dispatch, no onboard write, detached device ignored
+PASS isolated 1000 → 500 Hz through native bridge and Rust replay
+PASS sensor range, exact booleans, invalid edits and power choices
+PASS Logo modes, brightness, color grammar, zone rejection and preview-only off
+PASS three retries with increasing delays, manual success restores the budget
+PASS no polling offline, asleep, rejected or ambiguous, pending retry stops on sleep, disconnect and quit
+PASS scheduled retry uses battery-only request after window close
+PASS transient timeout recovers without user or USB event
+PASS failed profile switches cannot become regular retry drafts, explicit review unblocks editing
+PASS inspection sends the original selectors through stdin and cancels on connection change
+PASS practice actions simulate consent, event routing, restore, revocation and reopen without OS calls
+PASS practice edits / restores five-button state, debounce and profiles in a private copy
+PASS inspect requires confirmation, exposes only candidate bindings and does not replace the snapshot
+PASS rejected stale and malformed confirmations, no bypass for original AP or bad selectors
+PASS replacement aborts on target, profile, stage, transport or partial read change
+PASS replacement is single-flight and cancelled by closing the requesting window
+PASS confirmed new instance starts empty after fresh read, no carried writes
+PASS unsent drafts, explicit field-level review, partial receipt across windows, later physical overrides
+PASS interrupted apply is visible on reconnect and reopen without retry
+PASS recovery keeps only revalidated pending fields, with and without a receipt snapshot
+PASS reconnected settings compared to all confirmed edits in this session
+PASS Logo changes while asleep are reread on wake, obsolete preview cannot be sent
+PASS mismatching receipt source, instance, configuration, model or readback cannot imply a save
+PASS normal quit waits for a pending bounded apply and skips more work
+PASS closing during apply preserves the job and reopening receives only a fresh read
+PASS unchanged scalar and DPI slot omitted from a mixed submission
+PASS lost save acknowledgement and disconnect while writing remain unconfirmed
+PASS reconnect uses fresh values, distinguishes different from unverified, never reapplies
+PASS never, idle 5, low 10 and stale coupled power values
+PASS isolated stage selection preserves four DPI values
+PASS partial 500 Hz plus failed DPI retains only the pending slot
+PASS successful apply resumes menu-only battery monitoring after close
+PASS duplicate submissions, stale revisions, helper input and serial reads during writes
+PASS reopening waits for a fresh snapshot
+PASS stage changes coalesce behind a running read and discard old replies
+PASS stage listeners follow visibility, close, sleep, wake and disconnection
+PASS confirmed local draft survives reopen and unrelated changes, revert stays local
+PASS stale drafts rejected for instance, profile, disconnection, ambiguity, value, XY, color and capability
+PASS bridge types, readonly capabilities, host metadata, local stage conflict and no writes
+PASS invalid launch parameters fail closed and practice sessions have independent lifetimes
+PASS no unsupported paired power value sneaks into a single-field change
+PASS receiver events coalesce and do not invalidate wired edits
+PASS reopening preferences during opt-in reflects the final result once
+PASS reading an external permission change cannot overwrite the other preference
+PASS isolated preference domain over binary plist upgrade and opt-out before removal
+PASS preference whitelist, default isolation and independent login persistence
+PASS opt-in only, notification denial and independent local state
+PASS actual device threshold, same-device fallback, charging, sustained low and recovery
+PASS busy changes and late notification or authorization after termination
+PASS in-memory replay preferences survive a window and never cross app instances
+PASS unbundled process isolation and pending login approval
+PASS notification changes and denial retain pending login approval until cancelled
+PASS receiver-only identity, isolated read-only wireless replay, version provenance, no USB fallback
+PASS opt-in Mac action on confirmed physical source, swapped onboard actions
+PASS ambiguous, unverified, primary, unrelated and non-replay clicks remain untouched
+PASS denied, unavailable or revoked Mac action leaves the onboard click alone
+PASS disconnect, sleep, profile, device and original action invalidate stale local bindings
+PASS late approval cannot bind a reconnected device
+PASS per-button restore, grant changes and quit during a permission request
+PASS changed onboard action invalidates only that physical source
+PASS settings and menu-only action dispatch, no onboard write, detached device ignored
+PASS read-only host blocks apply even with an interactive replay helper
+PASS sensor range, exact booleans, invalid edits and power choices
+PASS Logo modes, brightness, color grammar, zone rejection and preview-only off
+PASS three retries with increasing delays, manual success restores the budget
+PASS no polling offline, asleep, rejected or ambiguous, pending retry stops on sleep, disconnect and quit
+PASS scheduled retry uses battery-only request after window close
+PASS transient timeout recovers without user or USB event
+PASS reopening waits for a fresh snapshot
+PASS stage changes coalesce behind a running read and discard old replies
+PASS stage listeners follow visibility, close, sleep, wake and disconnection
+PASS confirmed local draft survives reopen and unrelated changes, revert stays local
+PASS stale drafts rejected for instance, profile, disconnection, ambiguity, value, XY, color and capability
+PASS bridge types, readonly capabilities, host metadata, local stage conflict and no writes
+PASS live stage semantics via replay, one profile query per request, invalid frames and closed stream
+PASS stage feed recovers after a helper exit
+PASS automatic 800 → 1600 → 800, no duplicate snapshots, pauses while hidden
+PASS replay provenance and ordered close/sleep responses
+[临时签名路径] replacing existing signature
+PASS menu-only application bundle, relative web assets and ad-hoc signature
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.437s
+
+OK

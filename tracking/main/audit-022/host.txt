@@ -1,0 +1,3 @@
+transport same receipt unconfirmed warning uncertain clear draft refresh1 - refresh2 - reopen - newDraft draft - sends 1
+transport new receipt unconfirmed warning previousTarget clear draft refresh1 previousTarget refresh2 previousTarget reopen previousTarget newDraft conflict uncertain sends 1
+status error no event / 6 periods extra requests 0 manual refresh online

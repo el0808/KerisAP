@@ -14,26 +14,36 @@ private final class WindowHandle: NSView {
     override func mouseDown(with event: NSEvent) { window?.performDrag(with: event) }
 }
 
-/// Only the bundled main frame can request a read. The web layer cannot choose
+/// Only the bundled main frame can send a request. The web layer cannot choose
 /// a probe executable, its arguments, a HID command, or a file to load.
 @MainActor
 final class SettingsPage: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelegate {
     private let entry: URL
     private let monitor: DeviceMonitor?
+    private let preferences: LocalPreferences?
+    private var closed = false
     private var demo: Bool { monitor == nil }
     let web: WKWebView
     private let handle = WindowHandle()
 
-    init(entry: URL, monitor: DeviceMonitor?) {
+    init(entry: URL, monitor: DeviceMonitor?, preferences: LocalPreferences? = nil) {
         self.entry = entry
         self.monitor = monitor
+        self.preferences = preferences
         let config = WKWebViewConfiguration()
-        let hideDuplicateButtons = WKUserScript(source: """
+        let windowBindings = WKUserScript(source: """
             const nativeChrome = document.createElement('style');
             nativeChrome.textContent = '.traffic i { visibility: hidden !important }';
             document.head.appendChild(nativeChrome);
+            // A selected DOM input can still belong to an inactive menu-bar app.
+            // Clicks only. Snapshot updates and selection changes must never activate it.
+            document.addEventListener('click', event => {
+                if (!event.target.closest?.('[data-do="edit"], .dpiTyped')) return;
+                if (!document.activeElement?.matches('.dpiTyped')) return;
+                window.webkit.messageHandlers.kerisEditor.postMessage('dpi').catch(() => {});
+            });
             """, injectionTime: .atDocumentEnd, forMainFrameOnly: true, in: .defaultClient)
-        config.userContentController.addUserScript(hideDuplicateButtons)
+        config.userContentController.addUserScript(windowBindings)
         config.websiteDataStore = .nonPersistent()
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
         web = WKWebView(frame: .zero, configuration: config)
@@ -42,6 +52,7 @@ final class SettingsPage: NSObject, WKScriptMessageHandlerWithReply, WKNavigatio
         web.addSubview(handle)
         web.underPageBackgroundColor = .black
         web.allowsBackForwardNavigationGestures = false
+        config.userContentController.addScriptMessageHandler(self, contentWorld: .defaultClient, name: "kerisEditor")
         if !demo {
             config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "keris")
         }
@@ -77,15 +88,41 @@ final class SettingsPage: NSObject, WKScriptMessageHandlerWithReply, WKNavigatio
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage,
                                replyHandler: @escaping @MainActor @Sendable (Any?, String?) -> Void) {
-        guard let monitor, message.webView === web, message.frameInfo.isMainFrame, isBundledPage(web.url),
-              isBundledPage(message.frameInfo.request.url), let body = message.body as? [String:Any],
-              body.count == 2, let version = body["v"] as? NSNumber,
-              CFGetTypeID(version) != CFBooleanGetTypeID(), version == 1,
-              let op = body["op"] as? String, op == "snapshot" || op == "refresh" else {
+        guard !closed, message.webView === web, message.frameInfo.isMainFrame, isBundledPage(web.url),
+              isBundledPage(message.frameInfo.request.url) else {
             replyHandler(nil, "Unsupported or untrusted request")
             return
         }
-        monitor.read(refresh: op == "refresh") { replyHandler($0, nil) }
+        if message.name == "kerisEditor" {
+            guard message.world == .defaultClient, message.body as? String == "dpi",
+                  let window = web.window, window.isVisible, !window.isMiniaturized else {
+                replyHandler(nil, "Unavailable editor")
+                return
+            }
+            if !NSApp.isActive { NSApp.activate(ignoringOtherApps: true) }
+            if !window.isKeyWindow { window.makeKey() }
+            window.makeFirstResponder(web)
+            replyHandler(true, nil)
+            return
+        }
+        guard message.name == "keris", let monitor, let body = message.body as? JSONFields else {
+            replyHandler(nil, "Unsupported request")
+            return
+        }
+        let reply: (JSONFields) -> Void = { replyHandler($0, nil) }
+        if preferences?.receive(body, reply: reply) == true { return }
+        if !monitor.receive(body, reply: reply) { replyHandler(nil, "Unsupported or untrusted request") }
+    }
+
+    // The page owns explicit review. Background snapshots never acknowledge
+    // an interrupted save. A page without a listener can still refresh reads.
+    func requestRefresh() {
+        guard !closed, !web.isLoading, isBundledPage(web.url) else { monitor?.refresh(); return }
+        web.evaluateJavaScript("window.dispatchEvent(new Event('keris:refresh',{cancelable:true}))") {
+            [weak self] result, _ in
+            guard let self, !self.closed, result as? Bool != false else { return }
+            self.monitor?.refresh()
+        }
     }
 
     func push(_ snapshot: [String: Any]) {
@@ -95,6 +132,8 @@ final class SettingsPage: NSObject, WKScriptMessageHandlerWithReply, WKNavigatio
     }
 
     func close() {
+        closed = true
+        web.configuration.userContentController.removeScriptMessageHandler(forName: "kerisEditor", contentWorld: .defaultClient)
         web.configuration.userContentController.removeScriptMessageHandler(forName: "keris", contentWorld: .page)
         web.navigationDelegate = nil
         web.stopLoading()

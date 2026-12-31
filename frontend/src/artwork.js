@@ -6,7 +6,6 @@ air:'<path d="M3 8a14 14 0 0 1 18 0M6.5 12a9 9 0 0 1 11 0M10 16a3 3 0 0 1 4 0"/>
 firmware:'<path d="M9 6H5v14h14V6h-4M12 2v12m-4-4 4 4 4-4M8.5 17h7"/>',
 board:'<rect x="5" y="5" width="14" height="14" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/>',
 dongle:'<path d="M8 11V2h8v9M7 11h10a1 1 0 0 1 1 1v7a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3v-7a1 1 0 0 1 1-1ZM10.5 5v2m3-2v2"/>',
-refresh:'<path d="M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 14-3l3 4M20 15a8.5 8.5 0 0 1-14 3l-3-4"/>',
 arrow:'<path d="m9 5 7 7-7 7"/>',
 meter:'<path d="M3 18a10 10 0 1 1 18 0H3Z"/><path d="m12 14 5-6M5 11l2 1m4-6v2m8 4-1 1"/><circle cx="12" cy="14" r="1"/>',
 buttons:'<rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 2v8m-7 0h14"/>',

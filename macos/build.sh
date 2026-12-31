@@ -1,7 +1,8 @@
 #!/bin/bash
 set -euo pipefail
-if [[ $# -lt 2 || $# -gt 3 || "$1" != /*.app || ! -f "$2/index.html" ]]; then
-    echo 'usage: build.sh /absolute/path/KerisAP.app path/to/dist [path/to/keris-probe]' >&2; exit 2
+if [[ $# -lt 2 || $# -gt 4 || "$1" != /*.app || ! -f "$2/index.html" ||
+      ( $# -eq 4 && ( "$4" != --interactive || ! -f "$3" ) ) ]]; then
+    echo 'usage: build.sh /absolute/path/KerisAP.app path/to/dist [path/to/keris-probe [--interactive]]' >&2; exit 2
 fi
 app="$1"
 dist="$2"
@@ -22,7 +23,12 @@ if [[ -n "${3:-}" ]]; then
     install -m755 "$3" "$bin/keris-probe"
     codesign --force --sign - "$bin/keris-probe"
 fi
-xcrun swiftc -parse-as-library -O -whole-module-optimization -target "$(uname -m)-apple-macosx13.0" \
+options=(-parse-as-library -O -whole-module-optimization)
+if [[ "${4:-}" == --interactive ]]; then
+    options+=(-D KERIS_INTERACTIVE)
+    install -m644 "$base/../device/tests/fixtures/advanced.json" "$res/advanced.json"
+fi
+xcrun swiftc "${options[@]}" -target "$(uname -m)-apple-macosx13.0" \
     -module-cache-path "${TMPDIR:-/tmp}/keris-build-$UID/cache" "$base"/Sources/*.swift -o "$bin/KerisAP"
 codesign --force --sign - "$candidate"
 codesign --verify --strict --deep "$candidate"

@@ -1,0 +1,5 @@
+/* Use the existing gap between the DPI tiles and ruler. */
+#svapcaps .apDevice15 .isPerf>.dpiIssue{grid-row:5;align-self:center;line-height:1.2}
+#svapcaps .apDevice15 .isPerf>.dpiIssue:empty{display:none}
+#svapcaps .apDevice15 .values .slope button:has(.stageIssue){gap:.1em}
+#svapcaps .apDevice15 .values .slope .stageIssue{font-size:min(var(--sm),13.5cqw)}

@@ -9,19 +9,16 @@ enum Main {
             fputs("Missing bundled Web/index.html\n", stderr)
             exit(1)
         }
-        let demo = args.contains("--demo")
-        var replay: URL?
-        if let index = args.firstIndex(of: "--replay") {
-            guard !demo, args.indices.contains(index + 1) else {
-                fputs("Supply --demo or --replay <fixture>\n", stderr)
-                exit(2)
-            }
-            replay = URL(fileURLWithPath: args[index + 1])
+        let fixture = Bundle.main.url(forResource: "advanced", withExtension: "json")
+        guard let mode = try? LaunchMode(Array(args.dropFirst()), bundledFixture: fixture) else {
+            fputs("Use one of --demo, --replay <file>, --practice, --replay-session <file>\n", stderr)
+            exit(2)
         }
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
-        let host = AppDelegate(entry: page, demo: demo,
-                               probe: Bundle.main.url(forAuxiliaryExecutable: "keris-probe"), replay: replay)
+        let host = AppDelegate(entry: page, demo: mode.demo,
+                               probe: Bundle.main.url(forAuxiliaryExecutable: "keris-probe"),
+                               replay: mode.replay, practice: mode.practice)
         app.delegate = host
         withExtendedLifetime(host) { app.run() }
     }

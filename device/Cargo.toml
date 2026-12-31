@@ -15,3 +15,8 @@ serde_json = "1"
 strip = "symbols"
 opt-level = "s"
 lto = "thin"
+
+[features]
+default = []
+interactive = []
+validation = ["interactive"]

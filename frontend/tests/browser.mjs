@@ -31,7 +31,7 @@ export async function open(browser,query='',native=null, motion='reduce'){
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
  page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('external request '+r.url())})
- await page.exposeFunction('request',async data=>{calls.push(data);return native})
+ await page.exposeFunction('request',async data=>{calls.push(data);return typeof native==='function'?native(data):native})
  if(native) await page.addInitScript(()=>{
   window.webkit={messageHandlers:{keris:{postMessage:window.request}}}
  })

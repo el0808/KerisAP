@@ -1,0 +1,24 @@
+Fixed replay. before = 0.3.1, after = 0.3.2. Start at power, change to lighting.
+version time_ms_or_power glow_has_layout_box computed_opacity model_sha256_prefix stage_sha256_prefix
+before power true 0.98 6113628c40ffca72 7adf0800dfb0c3a5
+before 0 true 0.98 6113628c40ffca72 7adf0800dfb0c3a5
+before 96 true 0.98 b768a6f3eae4b5ae 47cf4093416ae7ad
+before 224 true 0.98 49a693ab348695e0 4fe25c8ca18b897f
+before 320 true 0.98 68f3594bb7d6eaca b1138932720dbd4e
+before 400 true 0.98 24613192edf36d5e b7c171faad71c69f
+before 480 true 0.98 589772c9fe82a4c0 2d8e4bf403d037c9
+before 540 true 0.98 112536e2d134568d 4aa076d51d43ab1c
+before 608 true 0.98 a15b7f6130638472 329b6f7de20d706e
+before 700 true 0.98 8d74ed17b977118c 6693e70e890dc891
+before 820 false 1 e6f573ee5aff6be3 bd96d32475e0ff14
+after power true 0.98 6113628c40ffca72 7adf0800dfb0c3a5
+after 0 false 1 6113628c40ffca72 ba5887297fd4ae4a
+after 96 false 1 b768a6f3eae4b5ae 1ce98f92fd61bc3d
+after 224 false 1 49a693ab348695e0 9c4731e4e2429a87
+after 320 false 1 68f3594bb7d6eaca ffd148fa9a52c84d
+after 400 false 1 24613192edf36d5e aa507e84c6c9b887
+after 480 false 1 589772c9fe82a4c0 a583b64412a41e1a
+after 540 false 1 112536e2d134568d 4f1e11bc349944ab
+after 608 false 1 a15b7f6130638472 329b6f7de20d706e
+after 700 false 1 8d74ed17b977118c 6693e70e890dc891
+after 820 false 1 e6f573ee5aff6be3 bd96d32475e0ff14

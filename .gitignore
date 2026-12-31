@@ -12,3 +12,17 @@ xcuserdata/
 *.log
 *.tsbuildinfo
 __pycache__/
+
+# Local settings, signing material and packaged builds
+.env
+.env.*
+!.env.example
+*.p12
+*.p8
+*.keychain-db
+*.mobileprovision
+*.provisionprofile
+*.dmg
+*.pkg
+*.zip
+*.bundle

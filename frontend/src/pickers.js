@@ -1,3 +1,4 @@
+import {lightOptions} from './snapshot'
 import {icon,icons} from './artwork.js'
 export function mountPickers({root,shell,on,finishDpi}) {
 // Only the active surface owns the live canvas and one temporary options overlay.
@@ -24,15 +25,18 @@ const pickArt={
  '<circle cx="12" cy="12" r="8.1"/><path d="m6.2 6.2 11.6 11.6"/>'
  ]
 }
-function pickGlyph(k,i,v,size){
+function pickGlyph(k,i,v,size,glyph){
  let body=''
- if(k==='light')body=pickArt.light[i]
+ if(k==='light')body=pickArt.light[lightOptions.findIndex(([id])=>id===v)]
  else if(k==='low'){
   body='<rect x="2" y="6.7" width="17.5" height="10.6" rx="1.7"/><path d="M22 10v4"/><rect fill="currentColor" stroke="none" x="4.6" y="9" width="'+(13*Number(v)/100)+'" height="6" rx=".4"/>'
  }else if(k==='idle'){
   const t=Number(v)*Math.PI/6
   body=Number(v)?'<circle cx="12" cy="12" r="8.8"/><path d="M12 6v6L'+(12+4.7*Math.sin(t)).toFixed(2)+' '+(12-4.7*Math.cos(t)).toFixed(2)+'"/>':pickArt.light[0]
- }else body=pickArt.keys[i]
+ }else if(k==='profile')body='<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/>'
+ else if(k==='debounce')body=icons.meter
+ else if(glyph)body=pickArt.keys[{primary:0,secondary:1,middle:2,back:3,forward:4,dpiCycle:5,mute:9,disabled:10,missionControl:6,showDesktop:7,screenshot:8}[glyph]]??icons.meter
+ else body=pickArt.keys[i]
  return '<svg class="pickGlyph" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true">'+body+'</svg>'
 }
 function picker(field){
@@ -54,6 +58,7 @@ function syncPick(field){
  if(!opt||!trigger)return
  const v=trigger.querySelector('.pickValue')
  v.textContent=opt.textContent
+ trigger.classList.toggle('macBinding',opt.value.startsWith('mac:'))
 
 }
 function closePick(){
@@ -111,7 +116,7 @@ function openPick(button){
   node.setAttribute('role','option')
   node.setAttribute('aria-selected',String(opt.selected))
   if((k[0]==='b'&&(i===3||i===6||i===10))||(k==='idle'&&opt.value==='0'))node.classList.add('separate')
-  node.innerHTML=pickGlyph(k,i,opt.value,16)+'<span class="pickName"></span><span class="pickTick">'+icon('check',15)+'</span>'
+  node.innerHTML=pickGlyph(k,i,opt.value,16,opt.dataset.glyph)+'<span class="pickName"></span><span class="pickTick">'+icon('check',15)+'</span>'
   node.querySelector('.pickName').textContent=opt.textContent
   box.appendChild(node)
   return node
@@ -184,7 +189,7 @@ on(document,'keydown',e=>{
  paintPick(key==='Home'?0:key==='End'?items.length-1:index+step[key])
 })
 function decorate(panel){
- panel.querySelectorAll('select').forEach(picker)
+ panel.querySelectorAll('select:not([hidden])').forEach(picker)
  panel.querySelectorAll('button,input').forEach(x=>x.classList.add('cursor-interaction'))
 }
 return {decorate, closePick, syncPick, reposition(){if(livePick)placePick()}}

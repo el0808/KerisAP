@@ -3,7 +3,13 @@
 use serde_json::{json, Map, Value};
 use squire_core::settings::MouseSettings;
 
+pub(crate) fn low_threshold(m: &MouseSettings) -> Value {
+    json!(m.low_warning.filter(|v| POWER_LOW.contains(v)))
+}
+
 const AP_RATES: [u32; 4] = [125, 250, 500, 1000];
+pub(crate) const POWER_IDLE: [u8; 6] = [1, 2, 3, 5, 10, 0];
+pub(crate) const POWER_LOW: [u8; 5] = [10, 20, 30, 40, 50];
 
 #[derive(Default)]
 pub struct Fields {
@@ -13,13 +19,12 @@ pub struct Fields {
 
 impl Fields {
     pub fn project(mut self, report: &mut Value, m: &MouseSettings, power: &[u8]) {
-        report["capabilities"] = json!({"rates": AP_RATES, "power": true});
+        report["capabilities"] = json!({"rates": AP_RATES, "power": true,
+                                          "powerIdle": POWER_IDLE, "powerLow": POWER_LOW});
         report["profile"] = json!(m.profile.filter(|n| (1..=5).contains(n)));
         report["activeStage"] = json!(m.dpi_stage.filter(|n| (1..=4).contains(n)));
-        report["rate"] = json!(m
-            .polling_hz
-            .filter(|hz| AP_RATES.contains(hz)));
-        report["debounce"] = json!(m.debounce_ms.filter(|n| (12..=32).contains(n)));
+        report["rate"] = json!(m.polling_hz.filter(|hz| AP_RATES.contains(hz)));
+        crate::sensor::KERIS_AP.project(report, m.debounce_ms);
         report["snap"] = json!(m
             .angle_snapping
             .filter(|_| matches!(self.snap, Some(0 | 1))));
@@ -32,9 +37,7 @@ impl Fields {
         } else {
             m.power_off_minutes
         });
-        report["low"] = json!(m
-            .low_warning
-            .filter(|v| matches!(v, 10 | 20 | 30 | 40 | 50)));
+        report["low"] = low_threshold(m);
         report["firmware"] = json!(m.firmware);
         report["receiverFirmware"] = json!(m.receiver_firmware);
         report["light"] = json!(m.leds.get("logo").map(|led| {
@@ -90,7 +93,9 @@ fn apply_dpi(report: &mut Value, m: &MouseSettings, issues: &mut serde_json::Map
     let missing = issues.get("dpi_xy").cloned().unwrap_or(json!("unknown"));
     for (i, stage) in stages.iter().enumerate() {
         if stage.is_none() {
-            issues.entry(format!("dpi.{}", i + 1)).or_insert_with(|| missing.clone());
+            issues
+                .entry(format!("dpi.{}", i + 1))
+                .or_insert_with(|| missing.clone());
         }
     }
     report["dpiXY"] = json!(axes);

@@ -1,8 +1,8 @@
 {
   "compilerOptions": {
     "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler",
-    "strict": true, "allowJs": true, "checkJs": false,
+    "strict": true, "allowJs": true, "allowImportingTsExtensions": true, "checkJs": false,
     "skipLibCheck": true, "noEmit": true
   },
-  "include": ["src"]
+  "include": ["src","tests/contract-types.ts"]
 }

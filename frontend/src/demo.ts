@@ -11,6 +11,6 @@ export function demonstration(query:URLSearchParams){
  })
  if(!snapshot.online)throw new Error('Invalid preview fixture')
  return {...snapshot,capabilities:{...snapshot.capabilities,power:query.get('power')!=='0'},
-   accent:query.get('theme')==='ice'?'#008bbd':'#eb0031',settings:{...snapshot.settings,hue:7,
+   theme:query.get('theme')==='ice'?'ice':'standard',settings:{...snapshot.settings,hue:7,
     b1:'主键点击',b2:'辅助点击',b3:'中键点击',b4:'前进',b5:'后退'}}
 }

@@ -1,11 +1,20 @@
-import {lightOptions} from './snapshot'
+import {createEditor,sameDevice} from './editor'
+import {practiceActions} from './mac-actions'
+import {inspections} from './inspection'
+import {confirmChange} from './confirmation'
+import {connectionName} from './equipment'
+import {localPreferences} from './preferences'
+import {canEdit,changes,usesColor,sameOriginal} from './draft'
+import {pageView,logoPalette} from './page-views.js'
 import thumbnail from './keris-top.png'
-import {feature,pages,keyNames} from './features'
+import {feature,visiblePages,keyNames,kerisAP} from './features'
+import {applyTheme} from './appearance'
 import {icon,emblem} from './artwork.js'
 import {makeViewer} from './renderer.js'
 import {mountPickers} from './pickers.js'
 import {performanceView,logDpi} from './performance.js'
-import {btn, toggle, group, pair} from './controls.js'
+import {allowsEdit,confirmProfile,individualEdit} from './practice.js'
+import {btn,toggle,group} from './controls.js'
 
 import {percentage, traffic, liveFooter, emptyPage, readings} from './readings.js'
 // Put the captured top view on a static surface once. Drawing it at native
@@ -23,71 +32,63 @@ function createThumbnail(){
  return surface
 }
 
-export function mountPanel(root, {demo,refresh}) {
+export function mountPanel(root, {demo,refresh,submit,startNewSession}) {
 let snapshot,viewer,checkingTimeout,thumbnailSurface
 const shell=root.querySelector('.shell')
+const local=demo?null:localPreferences(shell)
 const lifetime=new AbortController()
 const on=(target,event,handler,capture=false)=>target.addEventListener(event,handler,{capture,signal:lifetime.signal})
 const {decorate,closePick,syncPick,reposition}=mountPickers({root,shell,on,finishDpi:(...args)=>finishDpi(...args)})
 const tints=['#ff1236','#ffad47','#fedb5b','#60dfa0','#5bafff','#c494ff','#f2f3fc','#00dffb']
-const deviceName='KERIS AP'
+const deviceName=kerisAP.name
 const devicePlate='<span class="label">'+deviceName+'</span>'
 const clone=x=>JSON.parse(JSON.stringify(x))
 const s={batteryPct:null,tab:demo?feature.buttons:feature.performance,mapKey:1,checked:[false],details:[false],prefs:false,drafts:[],saved:[],login:false,alert:demo}
 shell.dataset.readonly=String(!demo)
-const design={accent:'#eb0031',texture:true,size:100}
-function appearance(){
- shell.style.setProperty('--scarlet',design.accent)
- shell.style.setProperty('--scaleAP',design.size/100)
- shell.style.setProperty('--noise',design.texture?.235:0)
-
-}
-const get=()=>s.drafts[0]
+let design=applyTheme(shell,'standard')
+const get=()=>s.drafts[0]??inspection?.value?.logo
 const changed=()=>JSON.stringify(get())!==JSON.stringify(s.saved[0])
+const reset=values=>{s.saved=[snapshot.settings];s.drafts=[clone(values)]}
+const editor=demo?null:createEditor({
+ submit,device:()=>snapshot,settings:get,base:()=>s.saved[0],reset,render:draw,feedback:updateFoot
+})
+const mac=demo?null:practiceActions(shell.parentElement,()=>snapshot,draw)
+const inspection=demo?null:inspections(shell.parentElement,()=>snapshot,draw)
+const can=(key,index)=>demo||!editor.locked&&allowsEdit(snapshot,get(),key,index)
+const stage=()=>editor?.stage()
+const confirmed=()=>snapshot?.settings
 
-const {perf,editDpi,updateDpi,finishDpi,editing}=performanceView({demo,s,get,shell,on,updateFoot})
-function select(label,k,opts){
- return `<div class="row"><span>${label}</span><select aria-label="${label}" data-field="${k}">${opts.map(o=>{const [v,n]=Array.isArray(o)?o:[o,o];return '<option value="'+v+'" '+(get()[k]===v?'selected':'')+'>'+n+'</option>'}).join('')}</select></div>`
-}
-function slider(k,v,label,min,max,step,lo,hi){
-return `<input type="range" aria-label="${label}" data-field="${k}" class="slider" min="${min}" max="${max}" step="${step}" value="${v}" style="--pct:${100*(v-min)/(max-min)}%" ${k==='dpi'?'aria-valuetext="'+get().dpi[get().active]+' DPI"':''}><div class="limits"><span>${lo}</span><span>${hi}</span></div>`
-}
-const simpleRange=(k,label,v)=>pair(label,'<output class="hint" data-output="'+k+'">'+v+'%</output>')+slider(k,v,label,0,100,1,'0%','100%')
-function mapEditor(){
- const opt=['主键点击','辅助点击','中键点击','后退','前进','循环 DPI','调度中心','显示桌面','截屏','静音','禁用']
- return '<div class="group keyGroup"><h2 style="margin-bottom:10px">自定义按键</h2>'+keyNames.map((n,i)=>{
-  const idx=i+1
-  return '<div data-maprow="'+idx+'" class="row '+(idx===s.mapKey?'keyActive':'')+'">'+btn('locate',idx,'<span class="mapIndex">'+idx+'</span><span>'+n+'</span>',s.mapKey===idx,'class="mapPick" aria-label="定位'+n+'"')+(!demo?'<span class="hint">未读取</span>':'<select data-field="b'+idx+'" aria-label="'+n+'功能">'+opt.map(v=>'<option '+(v===get()['b'+idx]?'selected':'')+'>'+v+'</option>').join('')+'</select>')+'</div>'
- }).join('')+'</div>'
-}
+const {perf,editDpi,updateDpi,finishDpi,editing,syncStage}=performanceView({demo,s,get,shell,on,updateFoot,can,confirmed,stage})
 const checking=[false]
-function firmware(){
- const checked=s.checked[0],open=s.details[0],busy=checking[0]
- const model='鼠标',version='1.02.03',next='1.02.04'
- const state=busy?'正在检查更新…':!checked?'尚未检查更新':'有可用更新'
- const ver=busy?'检查中…':checked?'v'+next:'待检查'
- const status='<span class="fwStatus" role="status">'+(checked&&!busy?icon('firmware',15):'')+state+'</span>'
- const details=btn('details',0,icon('arrow',13)+(open?'收起版本详情':'查看版本详情'),undefined,'aria-expanded="'+open+'" aria-controls="ap-release"')
- const copy=checked?'v1.02.04 · 优化休眠唤醒后的重连速度，改善切换 DPI 档位时的灯光反馈。':'v1.02.03 · 改善滚轮响应和休眠时的电量管理。'
- const primary='<div class="fwTitle"><span class="chipIcon">'+icon('board',23)+'</span><div><h2>'+model+'固件</h2><small>'+status+'</small></div><span class="hint">示例数据</span></div>'+
- '<div class="fwTable"><div class="pair"><span class="hint">当前版本</span><b>v'+version+'</b></div><div class="pair"><span class="hint">最新版本</span><b>'+ver+'</b></div></div>'+
- '<div class="fwDetail">'+details+'<small id="ap-release" '+(open?'':'hidden style="display:none"')+'>'+copy+'</small></div>'
- const secondary='<div class="fwSecondary">'+icon('dongle',22)+'<div><h2>2.4 GHz 接收器固件</h2><small>'+'未连接，插入接收器后可单独检查。'+'</small></div></div>'
- return group(primary)+group(secondary)
+function restoreLogo(){
+ const settings=get(),original=confirmed()
+ for(const key of ['light','color','intensity'])settings[key]=original[key]
+}
+function setLogoMode(mode){
+ const settings=get()
+ // The off report has no usable color or brightness. Leave live values and
+ // deliberate zero levels alone when switching between active modes.
+ if(mode==='off'&&confirmed().light==='off')return restoreLogo()
+ if(settings.light==='off'&&mode!=='off'){
+  settings.intensity=100
+  if(demo)settings.hue=0
+  else settings.color=tints[0]
+ }
+ settings.light=mode
+}
+function syncPreview(){
+ const actions=shell.querySelector('.logoActions')
+ if(!actions)return
+ const pending=changes(confirmed(),get()).light
+ const start=actions.querySelector('[data-do=previewLogo]')
+ const end=actions.querySelector('[data-do=undoLogo]')
+ if(start)start.hidden=!!pending
+ if(end)end.hidden=!pending
+ actions.querySelector('[data-trigger-note]').hidden=get().light!=='react'
 }
 function forms(){
- if(!demo&&![feature.performance,feature.buttons].includes(s.tab))return readings(s.tab,snapshot)
- if(s.tab===feature.firmware)return firmware()
- const m=get()
- if(s.tab===feature.power){
- const powerPreview=pair('剩余电量','<output data-pct class="num">'+s.batteryPct+'%</output>')+slider('batteryPct',s.batteryPct,'模拟剩余电量',0,100,1,'0%','100%')+'<small>拖动滑块模拟电量变化</small>'
- return group(powerPreview)+
- group('<h2 style="margin-bottom:12px">节能设置</h2>'+select('自动休眠','idle',[1,2,3,5,10,0].map(x=>[x,x?x+' 分钟':'从不']))+select('低电量提醒','low',[10,20,30,40,50].map(x=>[x,x+'%']))+toggle('显示低电量通知','alert',s.alert))
- }
- if(s.tab===feature.lighting){
- return group('<h2 style="margin-bottom:12px">灯光效果</h2>'+select('灯光模式','light',lightOptions))+group(simpleRange('intensity','亮度',m.intensity)+'<div class="div" style="padding-top:15px"><h2>灯光颜色</h2><div class="palette">'+tints.map((c,i)=>btn('hue',i,m.hue===i?icon('check',14):'',m.hue===i,'style="background:'+c+'" aria-label="'+['红色','橙色','黄色','绿色','蓝色','紫色','白色','冰蓝'][i]+'"')).join('')+'</div></div>')
- }
- return s.tab===feature.performance?perf(m,snapshot.profile,snapshot.capabilities.rates):mapEditor()
+ const actions=!demo&&snapshot.practiceActions&&!changed()&&!editor.locked?mac:null
+ return pageView({demo,s,m:get(),snapshot,can,perf,checking,tints,selected:s.mapKey,observation:inspection?.value,actions})
 }
 function art(){
  const pins=s.tab===feature.buttons?keyNames.map((n,i)=>btn('locate',i+1,(i+1)+'<span class="markLeader" aria-hidden="true"></span>',s.mapKey===i+1,'data-mark="'+(i+1)+'" aria-label="高亮'+n+'"')).join(''):''
@@ -105,59 +106,157 @@ function footer(message){
  return '<div class="status" role="status">'+status+'</div><div class="actions">'+btn('undo',0,'还原',undefined,dirty?'':'disabled')+btn('apply',0,'应用',undefined,'class="apply" '+(dirty?'':'disabled'))+'</div>'
 }
 function updateFoot(message){
- const f=shell.querySelector('footer')
- if(!f)return
- const status=f.querySelector('.status')
- if(s.tab!==feature.firmware&&status){
-  const dirty=changed()||Boolean(editing()&&editing().value!==editing().start)
-  status.textContent=message||''
-  f.querySelectorAll('button').forEach(b=>b.disabled=!dirty)
+ if(!demo&&s.tab===feature.lighting)syncPreview()
+ const footer=shell.querySelector('footer')
+ if(!footer||demo&&s.tab===feature.firmware)return
+ const status=footer.querySelector('.status')
+ const edit=editing()
+ const dirty=changed()||Boolean(edit&&edit.start!==edit.value)
+ const invalid=Boolean(edit?.invalid)
+ const view=editor?.state(edit,s.tab===feature.lighting)
+ status.textContent=invalid?'请输入 100–36,000，步进 50':message||view?.status||''
+ status.dataset.error=String(invalid||!!view?.conflict)
+ footer.querySelector('[data-do=undo]').disabled=!!view?.busy||!dirty&&!edit&&!view?.conflict
+ const apply=footer.querySelector('[data-do=apply]')
+ apply.disabled=invalid||!dirty||!demo&&!view?.apply
+ const reason=invalid?status.textContent:view?.reason
+ if(apply.disabled&&reason){
+  apply.title=reason
+  apply.setAttribute('aria-description',reason)
+ }else{
+  apply.removeAttribute('title')
+  apply.removeAttribute('aria-description')
  }
+
+}
+function updateSource(){
+ const label=shell.querySelector('.sourceLabel')
+ if(label)label.textContent=[connectionName(snapshot.connection),snapshot.capabilities.power&&snapshot.charging?'充电中':''].filter(Boolean).join(' · ')
 }
 function syncBattery(){
+ updateSource()
  shell.dataset.unknown=String(s.batteryPct==null)
  // The display threshold is independent of the device warning preference.
- s.lowCharge=s.batteryPct!=null&&s.batteryPct<=20
+ s.lowCharge=s.batteryPct!=null&&s.batteryPct<=kerisAP.lowBattery
  shell.dataset.low=String(s.lowCharge)
  root.querySelectorAll('[data-pct]').forEach(n=>n.textContent=percentage(s.batteryPct))
+ const meter=shell.querySelector('.batteryTrack meter')
+ if(meter&&s.batteryPct!=null){
+  meter.value=s.batteryPct
+  meter.nextElementSibling.style.width=s.batteryPct+'%'
+ }
+}
+function chargeLabel(){
+ return snapshot.capabilities?.power===false?'':'<span class="pct" data-pct>'+percentage(s.batteryPct)+'</span>'
+}
+function deviceTabs(){
+ return visiblePages(snapshot.capabilities)
+  .map(({label,title,index})=>btn('tab',index,title,s.tab===index,'aria-label="'+label+'"')).join('')
+}
+function syncSnap(){
+ const snap=shell.querySelector('[data-field="snap"]')
+ if(snap)snap.disabled=!can('snap')
+}
+function modelStage(show=true){
+ const model=show?`<svg class="eye" viewBox="0 0 128 69" fill="currentColor" aria-hidden="true"><path d="${emblem}"/></svg>
+ <div class="art">${art()}</div>`:''
+ return '<div class="stage"'+(show?' aria-label="'+deviceName+'"':'')+'><div class="racing"></div>'+model+'</div>'
+}
+function attachViewer(){
+ viewer??=makeViewer({s,get,shell,design,tints,on})
+ viewer.attach()
 }
 function draw(message){
-
  closePick()
- const hasPower=snapshot.capabilities?.power!==false
- const charge=hasPower?'<span class="pct" data-pct>'+percentage(s.batteryPct)+'</span>':''
- const items=btn('dev',0,'<span class="thumb"><span data-mouse-thumbnail></span></span>'+devicePlate+charge,!s.prefs,'class="choice"')
- const prefs=!demo?readings(-1,snapshot):'<div class="appPrefs"><h1>偏好设置</h1>'+group(toggle('登录时启动 Squire','login',s.login)+toggle('显示低电量通知','alert',s.alert))+'<small>预览中的选择不会更改系统设置。</small></div>'
- const nav=s.prefs?btn('back',0,icon('back')+'返回设备'):pages
-  .filter(page=>!page.capability||snapshot.capabilities?.[page.capability]!==false)
-  .map(({label,title,index})=>btn('tab',index,title,s.tab===index,'aria-label="'+label+'"')).join('')
- const layout=`<aside aria-label="我的设备">${traffic}${items}${demo?'<small class="sample">演示</small>':snapshot.replay?'<small class="sample">回放</small>':''}
- ${btn('prefs',0,icon('tune',18)+(demo?'偏好设置':'设备信息'),s.prefs,'class="prefs"')}</aside>
- <div class="stage" aria-label="${deviceName}"><div class="racing"></div>
- <svg class="eye" viewBox="0 0 128 69" fill="currentColor" aria-hidden="true"><path d="${emblem}"/></svg>
- <div class="art">${art()}</div></div>
+ const prefsButton=btn('prefs',0,icon('tune',18)+'偏好设置',s.prefs,'class="prefs"')
+ const backButton=btn('back',0,icon('back')+'返回设备')
+ if(!snapshot.online){
+  const display=inspection.value?.logo&&!s.prefs
+  shell.innerHTML=emptyPage(snapshot,editor.offlineWarning,prefsButton,inspection.value,modelStage(!!display))
+  if(display){
+   s.batteryPct=inspection.value.battery
+   syncBattery()
+   attachViewer()
+  }else viewer?.stop()
+  if(s.prefs){
+   shell.querySelector('main').innerHTML='<nav>'+backButton+'</nav><div class="forms localPrefs">'+local.view(snapshot.replay)+'</div>'
+   local.sync()
+  }
+  return
+ }
+ const items=btn('dev',0,'<span class="thumb"><span data-mouse-thumbnail></span></span>'+devicePlate+chargeLabel(),!s.prefs,'class="choice"')
+ const source=demo?'':'<small class="sourceLabel"></small>'
+ const prefs=!demo?(s.prefs?local.view(snapshot.replay)+readings(-1,snapshot):''):'<div class="appPrefs"><h1>偏好设置</h1>'+group(toggle('登录时启动 Squire','login',s.login)+toggle('显示低电量通知','alert',s.alert))+'<small>预览中的选择不会更改系统设置。</small></div>'
+ const nav=s.prefs?backButton:deviceTabs()
+ const sample=!demo&&snapshot.settings.generation?'离线体验':'回放'
+ const layout=`<aside aria-label="我的设备">${traffic}${items}${source}${demo?'<small class="sample">演示</small>':snapshot.replay?'<small class="sample">'+sample+'</small>':''}
+ ${prefsButton}</aside>
+ ${modelStage()}
  <main><nav aria-label="设备设置">${nav}</nav>
- <div class="forms ${s.tab===feature.performance&&!s.prefs?'isPerf':''}">${s.prefs?prefs:forms()}</div>
+ <div class="forms ${s.tab===feature.performance&&!s.prefs?'isPerf':s.prefs&&!demo?'localPrefs':''}">${s.prefs?prefs:forms()}</div>
  ${s.prefs?'':'<footer>'+footer(message)+'</footer>'}</main>`
  shell.innerHTML=layout
- if(!demo)shell.querySelectorAll('.forms input, .forms button:not(.mapPick)').forEach(element=>element.disabled=true)
+ if(!demo){
+  if(s.prefs)local.sync()
+  syncSnap()
+  updateFoot(message)
+ }
  decorate(shell)
  syncBattery()
  thumbnailSurface??=createThumbnail()
  shell.querySelector('[data-mouse-thumbnail]').appendChild(thumbnailSurface)
- viewer.attach()
+ attachViewer()
 }
 on(root,'click',ev=>{
  const el=ev.target.closest('button[data-do]')
  if(!el||el.disabled)return
  const k=el.dataset.do,v=Number(el.dataset.v),m=get()
- if(k==='refresh'){refresh();return}
- if(!demo&&(!snapshot.online||!['locate','tab','dev','prefs','back'].includes(k)))return
+ if(['press','restore','revoke'].includes(k)){
+  if(!demo&&snapshot.practiceActions&&!editor.locked&&!changed()&&v===s.mapKey)void mac.invoke(v,k)
+  return
+ }
+ if(k==='inspect'){
+  if(!demo&&!editor.busy)void inspection.read()
+  return
+ }
+ if(k==='newSession'){
+  if(demo||!snapshot.canStartNewSession||editor.busy)return
+  const target=snapshot
+  void confirmChange(shell.parentElement,'开始新的设备会话？','上次操作的结果未确认。继续将丢弃旧草稿并重新读取当前设备，不会重试、撤销或确认旧设备的修改。','开始新会话').then(async yes=>{
+   if(!yes||target!==snapshot||lifetime.signal.aborted)return
+   editor.review(await startNewSession(target))
+  })
+  return
+ }
+ if(!demo&&(k==='prefs'||k==='back')){
+  if(editing()&&!finishDpi(true))return
+  s.prefs=k==='prefs'&&!s.prefs
+  draw()
+  if(s.prefs)local.load()
+  return
+ }
+ if(!demo&&(!snapshot.online||!['locate','tab','dev','active','edit','rate','apply','undo','angle','hue','previewLogo','undoLogo'].includes(k)))return
+ if(k==='previewLogo'||k==='undoLogo'){
+  if(demo||s.tab!==feature.lighting||!can('light')||el.hidden)return
+  const original=confirmed()
+  if(k==='previewLogo'){
+   if(original.light!=='off'||!snapshot.capabilities.lightModes.includes('static'))return
+   setLogoMode('static')
+  }else restoreLogo()
+  stage()
+  draw()
+  return
+ }
+ if(k==='angle'&&(!can('angle')||![-1,1].includes(v)))return
+ if(k==='hue'&&(!can('light')||!tints[v]||!demo&&!usesColor(m.light)))return
+ if(k==='rate'&&(!can('rate')||!snapshot.capabilities.rates.includes(v)||v===m.rate))return
+ if(k==='active'&&(!can('activeStage')||!Number.isInteger(v)||v<0||v>3))return
  let message
- if(k==='locate'){viewer.choose(v);return}
+ if(k==='locate'){chooseKey(v);return}
  if(k==='edit'){editDpi(el);return}
  if(k==='active'&&m.active===v)return
- if(editing())finishDpi(k!=='undo')
+ if(editing()&&!finishDpi(k!=='undo'))return
+ if(k==='apply'&&!demo){editor.apply();return}
  if(k==='angle')m.angle=Math.max(-20,Math.min(m.angle+v,20))
  if(k==='dev'){if(s.tab!==feature.firmware)s.tab=feature.performance;s.prefs=false}
  if(k==='details')s.details[0]=!s.details[0]
@@ -175,10 +274,16 @@ on(root,'click',ev=>{
  if(k==='tab')s.tab=v
  if(k==='prefs')s.prefs=!s.prefs
  if(k==='back')s.prefs=false
- if(k==='rate'||k==='active'||k==='hue')m[k]=v
+ if(k==='rate'||k==='active'||k==='hue'&&demo)m[k]=v
+ if(k==='hue'&&!demo)m.color=tints[v]
  if(k==='hue'&&m.light==='off')m.light='static'
 
- if(k==='undo'){s.drafts[0]=clone(s.saved[0]);message='已还原预览'}
+ if(['active','rate','angle','hue'].includes(k))stage()
+ if(k==='undo'){
+  if(!demo){s.saved[0]=snapshot.settings;editor.stage(true)}
+  s.drafts[0]=clone(s.saved[0])
+  message=demo?'已还原预览':editor.offlineWarning||'已还原草稿'
+ }
  if(k==='apply'){s.saved[0]=clone(m);message='已应用到预览'}
  const focus=el.matches(':focus-visible')
  draw(message)
@@ -186,7 +291,7 @@ on(root,'click',ev=>{
  if(focus)shell.querySelector('button[data-do="'+k+'"][data-v="'+v+'"]')?.focus({preventScroll:true})
 })
 on(root,'input',ev=>{
- if(!demo)return
+ if(!demo&&!(ev.target.dataset.field==='dpi'||ev.target.dataset.field==='intensity'&&can('light')))return
  const el=ev.target,k=el.dataset.field,m=get()
  if(el.type!=='range')return
  el.style.setProperty('--pct',100*(el.valueAsNumber-Number(el.min))/(Number(el.max)-Number(el.min))+'%')
@@ -200,74 +305,192 @@ on(root,'input',ev=>{
  if(k==='dpi'){
   updateDpi(Math.round(2*Math.pow(360,el.valueAsNumber/10000))*50)
   return
- }else{
- const out=shell.querySelector('[data-output="'+k+'"]')
-  m[k]=el.valueAsNumber;out.textContent=m[k]+'%'
- if(k==='intensity'){if(m.light==='off'&&m[k]>0){m.light='static';const field=shell.querySelector('[data-field="light"]');field.value='static';syncPick(field)}updateModel()}
+ }
+ if(k==='intensity'){
+  if(m.light==='off'&&el.valueAsNumber>0&&(demo||snapshot.capabilities.lightModes.includes('static'))){
+   setLogoMode('static')
+   const field=shell.querySelector('[data-field="light"]')
+   field.value=m.light
+   syncPick(field)
+   // Do not replace the slider mid-drag.
+   shell.querySelector('.palette').innerHTML=logoPalette(m,tints,demo)
+  }
+  m.intensity=el.valueAsNumber
+  shell.querySelector('[data-output="intensity"]').textContent=m.intensity+'%'
+  updateModel()
  }
  updateFoot()
 })
 on(root,'change',ev=>{
- if(!demo)return
  const el=ev.target,k=el.dataset.field,m=get()
+ if(!demo){
+  if(s.prefs){
+   if(el.type==='checkbox')local.toggle(k,el.checked)
+   return
+  }
+  if(el.type==='range'){
+   if(k==='dpi'&&!editing()||k==='intensity'&&can('light'))stage()
+   updateFoot()
+   return
+  }
+  if(k==='profile'){
+   const next=Number(el.value)
+   el.value=String(snapshot.profile)
+   syncPick(el)
+   if(can('profile'))void confirmProfile(shell.parentElement,next,snapshot,()=>snapshot,editor)
+   return
+  }
+  if(k==='debounce'||/^b[1-5]$/.test(k)){
+   if(k!=='debounce'&&snapshot.practiceActions&&!changed()){
+    const position=Number(k[1]),action=el.value.startsWith('mac:')?el.value.slice(4):null
+    const active=mac.active(position)
+    if((active||action)&&can('button',position)){
+     el.value=active?'mac:'+active:String(m.buttons[position-1].code)
+     syncPick(el)
+     void mac.invoke(position,action?'enable':'restore',action)
+     return
+    }
+   }
+   const edited=individualEdit(snapshot,k,Number(el.value),can)
+   if(edited){
+    if(k!=='debounce')s.mapKey=Number(k[1])
+    reset(edited)
+    stage()
+   }
+   draw()
+   return
+  }
+  if(!['light','low','idle','snap'].includes(k)||!can(k))return
+ }
  if(!k)return
  if(el.type==='range')return
+ if(k==='light'){
+  if(!demo&&!snapshot.capabilities.lightModes.includes(el.value))return
+  setLogoMode(el.value)
+  stage()
+  draw()
+  return
+ }
  if(el.type==='checkbox')el.closest('label').querySelector('.stateLabel').textContent=el.checked?'开':'关'
  if(k==='login'||k==='alert'){s[k]=el.checked;return}
  m[k]=el.type==='checkbox'?el.checked:typeof m[k]==='number'?Number(el.value):el.value
  if(el.tagName==='SELECT')syncPick(el)
- if(k==='light')updateModel()
- updateFoot();
+ if(!demo)stage()
+ updateFoot()
 })
+if(!demo){
+ const review=ev=>{
+  ev?.preventDefault()
+  if(editor.busy||shell.parentElement.querySelector('dialog[open]'))return
+  void refresh().then(next=>editor.review(next))
+ }
+ on(window,'keris:refresh',review)
+ on(window,'keydown',ev=>{
+  if(!ev.metaKey||ev.altKey||ev.ctrlKey||ev.shiftKey||ev.key.toLowerCase()!=='r')return
+  ev.preventDefault()
+  if(!ev.repeat)review()
+ },true)
+}
 on(root,'keydown',ev=>{
- if(!demo)return
+ if(ev.key==='Escape'&&editing()){ev.preventDefault();finishDpi(false,true);return}
  if(ev.target.dataset.field==='dpi'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(ev.key)){
   ev.preventDefault()
   const m=get(),direction=['ArrowRight','ArrowUp'].includes(ev.key)?1:-1
-  const n=Math.max(100,Math.min(36000,m.dpi[m.active]+50*direction))
+  const n=Math.max(100,Math.min(36000,(editing()?.value??m.dpi[m.active])+50*direction))
   updateDpi(n)
   ev.target.value=Math.round(logDpi(n)*10000)
+  if(!editing())stage()
 
  }
 })
+function chooseKey(position){
+ viewer.choose(position)
+ const actions=shell.querySelector('[data-mac-actions]')
+ if(actions)actions.innerHTML=mac.view(s.mapKey)
+}
 on(root,'focusin',ev=>{
  const row=ev.target.closest('[data-maprow]')
- if(row)viewer.choose(Number(row.dataset.maprow))
+ if(row)chooseKey(Number(row.dataset.maprow))
 
 })
 
 function update(next){
  const previous=snapshot
+ const hadActions=mac?.observe(next)
+ const hadInspection=!!inspection?.value
+ inspection?.clear()
+ const values=demo?next.settings:editor.reconcile(previous,next,editing())
+ // A polling tick is not a navigation. Keep the live controls and focus on
+ // the page when the only visible changes concern power or charging.
+ const stable=!demo&&!hadActions&&!hadInspection&&!editor.locked&&previous?.inspectionRoute===next.inspectionRoute&&sameDevice(previous,next)&&
+  (previous.battery==null)===(next.battery==null)&&
+  JSON.stringify(previous.bindings)===JSON.stringify(next.bindings)&&
+  previous.firmware===next.firmware&&previous.receiverFirmware===next.receiverFirmware&&
+  JSON.stringify(previous.capabilities)===JSON.stringify(next.capabilities)&&
+  JSON.stringify(previous.settings)===JSON.stringify(next.settings)&&
+  JSON.stringify(get())===JSON.stringify(values)
+ if(stable){
+  snapshot=next
+  if(previous.battery!==next.battery){
+   s.batteryPct=next.battery
+   syncBattery()
+   if(s.tab===feature.power||get().light==='battery')viewer.queue()
+  }
+  if(previous.charging!==next.charging)updateSource()
+  if(previous.persistenceWarning!==next.persistenceWarning)updateFoot()
+  return
+ }
+ const preserve=editing()&&sameDevice(previous,next)&&
+  canEdit(next,'dpi',editing().index)&&editor?.mayKeepInput&&
+  sameOriginal(previous.settings,next.settings,{},editing().index)
+ if(!preserve)finishDpi(false)
  snapshot=next
+ if(preserve){
+  const old=get()
+  if(values)reset(values)
+  syncStage(forms())
+  decorate(shell.querySelector('.forms'))
+  syncSnap()
+  s.batteryPct=next.battery
+  if(previous.capabilities.power!==next.capabilities.power){
+   shell.querySelector('nav').innerHTML=deviceTabs()
+   const item=shell.querySelector('.choice')
+   item.querySelector('[data-pct]')?.remove()
+   item.insertAdjacentHTML('beforeend',chargeLabel())
+  }
+  syncBattery()
+  const m=get()
+  if(old.light!==m.light||old.intensity!==m.intensity||old.color!==m.color||
+   m.light==='battery'&&previous.battery!==next.battery)viewer.queue()
+  updateFoot()
+  return
+ }
  closePick()
  if(!snapshot.online){
   viewer?.stop()
   s.drafts=[]
   s.saved=[]
   s.batteryPct=null
-  s.prefs=false
   s.mapKey=1
   s.tab=feature.performance
-  shell.innerHTML=emptyPage(snapshot)
+  draw()
   return
  }
  if(s.tab===feature.power && !snapshot.capabilities.power)s.tab=feature.performance
  if(previous?.online&&previous.id!==snapshot.id){s.mapKey=1;s.prefs=false;s.tab=feature.performance}
  s.batteryPct=snapshot.battery
- s.drafts=[snapshot.settings]
- if(demo){
-  s.saved=clone(s.drafts)
-  design.accent=snapshot.accent
-  appearance()
- }
- viewer??=makeViewer({s,get,shell,design,tints,on})
+ if(values)reset(values)
+ if(demo)design=applyTheme(shell,snapshot.theme)
  draw()
 }
-appearance()
 const resize=new ResizeObserver(()=>{viewer?.queue();reposition()})
 resize.observe(shell)
 return {update, dispose(){
- viewer?.stop()
+ viewer?.dispose()
+ inspection?.clear()
+ mac?.dispose()
+ local?.dispose()
+ editor?.dispose()
  lifetime.abort()
  resize.disconnect()
  closePick()
