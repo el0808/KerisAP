@@ -14,10 +14,12 @@ extension WindowTests {
             """.write(to: probe, atomically: true, encoding: .utf8)
         try! FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: probe.path)
         try! FileManager.default.copyItem(at: URL(fileURLWithPath: "../contracts/snapshot.json"), to: sample)
-        let host = AppDelegate(entry: page, probe: probe, replay: sample)
+        let updates = AppUpdates(version: "0.3.2", build: "8") { _ in .current }
+        let host = AppDelegate(entry: page, probe: probe, replay: sample, updates: updates)
         host.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification))
         guard let button = host.statusItem?.button, let menu = host.statusItem?.menu,
               let index = menu.items.firstIndex(where: { $0.title == "刷新设备" }) else { fail("Missing refresh") }
+        check(menu.item(withTitle: "检查更新…") == nil, "A replay must not start online updates")
         func until(_ text: String) async {
             for _ in 0..<100 where !button.title.contains(text) { try? await Task.sleep(nanoseconds: 20_000_000) }
             check(button.title.contains(text), "Menu expected \(text), got \(button.title)")
@@ -50,6 +52,7 @@ extension WindowTests {
         for _ in 0..<100 where web.isLoading || web.url == nil { try? await Task.sleep(nanoseconds: 50_000_000) }
         let initial = try! await web.callAsyncJavaScript("""
             const request = op => webkit.messageHandlers.keris.postMessage({v:1,op});
+            try { await request("checkForUpdates"); return false; } catch {}
             const x = await request("snapshot");
             window.updates = [];
             window.addEventListener("keris:refresh", e => {

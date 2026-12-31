@@ -1,4 +1,5 @@
 import {nativeHost,type PreferenceKey,type PreferenceRequest} from './host'
+import {appUpdates,updateView} from './app-updates'
 import {group,toggle} from './controls.js'
 
 const hints={
@@ -9,7 +10,7 @@ const hints={
  busy:'本机设置正在更新，请稍后重试。'
 }
 type Preferences=Record<PreferenceKey,boolean>&{loginPending?:boolean}
-type Reply=Preferences&{v:1,status:'preferences',reason?:keyof typeof hints}
+type Reply=Preferences&{v:1,status:'preferences',reason?:keyof typeof hints,appVersion?:string,appBuild?:string}
 function valid(reply:unknown):reply is Reply{
  const x=reply as Partial<Reply>|null
  return x?.v===1&&x.status==='preferences'&&typeof x.login==='boolean'&&typeof x.notifications==='boolean'
@@ -20,11 +21,13 @@ function valid(reply:unknown):reply is Reply{
 // Keep the preferences transaction independent of the device and its revision.
 // Native replies are authoritative even when macOS rejects a switch change.
 export function localPreferences(shell:HTMLElement){
+ const updates=appUpdates(shell)
  let values:Preferences|undefined
  let busy=false,closed=false,notice='',replay=false
  function sync(){
   const pane=shell.querySelector<HTMLElement>('[data-preferences]')
   if(!pane||closed)return
+  updates.sync()
   pane.setAttribute('aria-busy',String(busy))
   for(const key of ['login','notifications'] as const){
    const input=pane.querySelector<HTMLInputElement>('[data-field="'+key+'"]')!
@@ -45,6 +48,7 @@ export function localPreferences(shell:HTMLElement){
   try{
    const reply=await nativeHost()?.postMessage(body)
    if(!valid(reply))throw new Error('Invalid preference reply')
+   if(body.op==='preferences')updates.configure(reply.appVersion,reply.appBuild)
    const loginPending=reply.loginPending||reply.reason==='requiresApproval'
    values={...reply,loginPending}
    notice=[
@@ -60,6 +64,7 @@ export function localPreferences(shell:HTMLElement){
   }
  }
  return {
+  checkForUpdates(){void updates.check()},
   load(){void request({v:1,op:'preferences'})},
   toggle(key:string,enabled:boolean){
    if((key==='login'||key==='notifications')&&values&&!busy)
@@ -67,9 +72,9 @@ export function localPreferences(shell:HTMLElement){
   },
   view(isReplay:boolean){
    replay=isReplay
-   return '<div class="appPrefs" data-preferences><h1>偏好设置</h1>'+
+   return '<div class="appPrefs"><div data-preferences><h1>偏好设置</h1>'+
     group(toggle('登录时启动 KERIS AP','login',false)+toggle('显示低电量通知','notifications',false))+
-    '<small role="status" aria-live="polite"></small></div>'
+    '<small role="status" aria-live="polite"></small></div>'+updateView+'</div>'
   },
   sync,
   dispose(){closed=true}

@@ -18,3 +18,18 @@
 #svapcaps .apDevice15 .localPrefs .appPrefs { flex:none }
 #svapcaps .apDevice15 .localPrefs h1 { margin-bottom:.55em }
 #svapcaps .apDevice15 .localPrefs .row:has(.sw:focus-visible) { color:white }
+
+#svapcaps .apDevice15 .localPrefs .appUpdate { margin-top:1.45em }
+#svapcaps .apDevice15 .localPrefs .appUpdate .row { gap:.85em }
+#svapcaps .apDevice15 .localPrefs .appUpdate .hint { font-size:var(--sm) }
+#svapcaps .apDevice15 .localPrefs .appUpdate .logoActions { margin:0 0 0 auto; flex:none }
+#svapcaps .apDevice15 .localPrefs .appUpdate small { margin:.3em 0 0 }
+#svapcaps .apDevice15 .localPrefs .appUpdate small:empty { display:none }
+#svapcaps .apDevice15 .localPrefs .appUpdate .row::before {
+ content:"";
+ flex:none;
+ width:clamp(30px,3.5cqw,44px);
+ aspect-ratio:1;
+ background:url("../../macos/Resources/KerisAP.svg") center / contain no-repeat;
+ margin-inline:-.3em -.4em
+}

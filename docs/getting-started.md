@@ -4,10 +4,21 @@
 
 ## 第一次打开
 
-1. 本次验证使用 Apple Silicon Mac 和月刃 AP（ROG Keris Wireless AimPoint，P709）。构建目标是 macOS 13.0 及以上，当前没有 Intel 包。旧版如有未提交的草稿，先决定是否保留，再从菜单栏选「退出 KERIS AP」。
-2. 拿到 `KerisAP-arm64.zip` 后解压，将 `KerisAP.app` 拖入「应用程序」。`KerisAP-source.zip` 保存的是源码和文档，需要先构建。安装应用本身无需配置开发工具。
-3. 本地测试版使用临时签名，尚未公证。先确认文件来源和[版本校验值](distribution.md)。如果 macOS 提示无法验证来源，可从可信源码自行构建。不需要关闭系统安全检查。
-4. 双击应用后，在屏幕顶部寻找 **KERIS**。点击「打开设置…」。点击窗口左上角关闭按钮只关窗口，菜单栏继续运行。完全退出请使用菜单栏的「退出 KERIS AP」。
+本版适用于 Apple Silicon Mac，最低系统为 macOS 13.0，暂不提供 Intel 包。硬件设置以有线连接的 ROG Keris Wireless AimPoint（月刃 AP，P709）为准。
+
+1. 下载 [v0.3.2 安装盘](https://github.com/el0808/KerisAP/releases/download/v0.3.2/KerisAP-v0.3.2-macOS-arm64.dmg)。如果使用的是 [ZIP](https://github.com/el0808/KerisAP/releases/download/v0.3.2/KerisAP-v0.3.2-macOS-arm64.zip)，请先解压。GitHub 自动附带的 Source code 是工程源码，不能直接运行。
+2. 安装或更新前先处理原有草稿，在菜单栏选「退出 KERIS AP」。打开 DMG，把左侧的 `KerisAP.app` 拖到右侧的「应用程序」。使用 ZIP 时，手动把解压后的应用移入「应用程序」。
+3. 推出安装盘，从「应用程序」打开 KERIS AP。屏幕顶部点击 **KERIS → 打开设置…**。关掉设置窗口后应用仍在菜单栏运行，Dock 不显示图标。
+
+**首次打开**　构建 8 使用本地临时签名，未经 Apple 公证。如果 macOS 无法验证开发者，请先核对[下载来源与 SHA-256](distribution.md)。只有你确认来源并决定信任此应用时，才按 [Apple 官方说明](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac) 在「系统设置 → 隐私与安全」中处理这一个应用。若提示文件已损坏或存在恶意软件，请停止安装。也可以选择[自己从源码构建](development.md)。
+
+## 以后如何检查更新
+
+普通模式下，从菜单栏点「检查更新…」，或打开「偏好设置」，在 KERIS AP 版本号旁点「检查更新」。未连接鼠标时也可使用。
+
+- 仅在手动检查时向 [GitHub Releases](https://github.com/el0808/KerisAP/releases/latest) 查询最新正式版，不上传鼠标数据、用户设置或 GitHub 凭据。离线体验窗口和文件回放不提供在线检查。
+- 发现新版后，按「打开下载页」查看说明并自行安装。不会自动下载、替换应用或更新鼠标固件。网络失败时请稍后重试。
+- 已使用本地 v0.3.2 构建 7 的用户需要手动升级一次。构建 8 新增检查入口和红白 K 图标。
 
 ## 先试离线体验
 

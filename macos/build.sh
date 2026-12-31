@@ -18,6 +18,7 @@ bin="$candidate/Contents/MacOS"
 res="$candidate/Contents/Resources"
 mkdir -p "$bin" "$res"
 cp "$base/Info.plist" "$candidate/Contents/Info.plist"
+install -m644 "$base/Resources/KerisAP.icns" "$res/KerisAP.icns"
 cp -R "$dist" "$res/Web"
 if [[ -n "${3:-}" ]]; then
     install -m755 "$3" "$bin/keris-probe"

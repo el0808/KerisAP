@@ -57,7 +57,7 @@ function previewActions({demo,can,snapshot}){
  const onlyPreview=sample||!snapshot.capabilities.writable.includes('light')
  const start=sample?btn('previewLogo',0,'点亮预览',undefined,'title="在模型上预览红色常亮，亮度 100%"'):''
  const end=onlyPreview?btn('undoLogo',0,'结束预览'):''
- return '<div class="logoActions">'+start+end+'<small data-trigger-note>点击模型预览触发效果</small></div>'
+ return '<div class="logoActions" data-logo-preview>'+start+end+'<small data-trigger-note>点击模型预览触发效果</small></div>'
 }
 
 

@@ -3,7 +3,8 @@ import WebKit
 enum SupportLink {
     static func permits(_ url: URL?, clicked: Bool, trustedPage: Bool) -> Bool {
         let official = "https://www.asus.com/supportonly/rog%20keris%20wireless%20aimpoint/helpdesk_download/"
-        return clicked && trustedPage && url?.absoluteString == official
+        guard clicked, trustedPage, let url else { return false }
+        return url.absoluteString == official || url.absoluteString == GitHubReleases.page.absoluteString
     }
 }
 
@@ -21,15 +22,17 @@ final class SettingsPage: NSObject, WKScriptMessageHandlerWithReply, WKNavigatio
     private let entry: URL
     private let monitor: DeviceMonitor?
     private let preferences: LocalPreferences?
+    private let updates: AppUpdates?
     private var closed = false
     private var demo: Bool { monitor == nil }
     let web: WKWebView
     private let handle = WindowHandle()
 
-    init(entry: URL, monitor: DeviceMonitor?, preferences: LocalPreferences? = nil) {
+    init(entry: URL, monitor: DeviceMonitor?, preferences: LocalPreferences? = nil, updates: AppUpdates? = nil) {
         self.entry = entry
         self.monitor = monitor
         self.preferences = preferences
+        self.updates = updates
         let config = WKWebViewConfiguration()
         let windowBindings = WKUserScript(source: """
             const nativeChrome = document.createElement('style');
@@ -110,7 +113,15 @@ final class SettingsPage: NSObject, WKScriptMessageHandlerWithReply, WKNavigatio
             return
         }
         let reply: (JSONFields) -> Void = { replyHandler($0, nil) }
-        if preferences?.receive(body, reply: reply) == true { return }
+        if updates?.receive(body, reply: reply) == true { return }
+        if preferences?.receive(body, reply: { [updates] values in
+            var response = values
+            if let updates {
+                response["appVersion"] = updates.version
+                response["appBuild"] = updates.build
+            }
+            reply(response)
+        }) == true { return }
         if !monitor.receive(body, reply: reply) { replyHandler(nil, "Unsupported or untrusted request") }
     }
 

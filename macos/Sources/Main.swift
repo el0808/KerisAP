@@ -18,7 +18,7 @@ enum Main {
         app.setActivationPolicy(.accessory)
         let host = AppDelegate(entry: page, demo: mode.demo,
                                probe: Bundle.main.url(forAuxiliaryExecutable: "keris-probe"),
-                               replay: mode.replay, practice: mode.practice)
+                               replay: mode.replay, practice: mode.practice, updates: AppUpdates.bundled())
         app.delegate = host
         withExtendedLifetime(host) { app.run() }
     }

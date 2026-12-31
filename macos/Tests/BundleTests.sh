@@ -11,6 +11,14 @@ test -x "$app/Contents/MacOS/KerisAP"
 cmp "$tmp/dist/index.html" "$app/Contents/Resources/Web/index.html"
 test "$(plutil -extract LSUIElement raw "$app/Contents/Info.plist")" = "true"
 test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "0.3.2"
-test "$(plutil -extract CFBundleVersion raw "$app/Contents/Info.plist")" = "7"
+icon="$(plutil -extract CFBundleIconFile raw "$app/Contents/Info.plist")"
+test "$icon" = 'KerisAP.icns'
+iconutil -c iconset "$app/Contents/Resources/$icon" -o "$tmp/App.iconset"
+for n in 16 32 128 256 512; do
+    for scale in '' '@2x'; do
+        test -s "$tmp/App.iconset/icon_${n}x${n}${scale}.png"
+    done
+done
+test "$(plutil -extract CFBundleVersion raw "$app/Contents/Info.plist")" = "8"
 codesign --verify --strict --deep "$app"
 echo 'PASS menu-only application bundle, relative web assets and ad-hoc signature'

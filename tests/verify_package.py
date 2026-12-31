@@ -18,10 +18,16 @@ def verify(app: Path) -> None:
             info = plistlib.load(stream)
         if not info.get("LSUIElement"):
             raise SystemExit("Package must support menu-bar startup")
+        icon = contents / "Resources/KerisAP.icns"
+        if info.get("CFBundleIconFile") != icon.name or icon.read_bytes()[:4] != b"icns":
+            raise SystemExit("Missing or invalid application icon")
         for name in [info["CFBundleExecutable"], "keris-probe"]:
             binary = contents / "MacOS" / name
             if not os.access(binary,os.X_OK):
                 raise SystemExit(f"Not an executable: {name}")
+            payload = binary.read_bytes()
+            if any(prefix in payload for prefix in (b"/Users/", b"/private/var/folders/")):
+                raise SystemExit(f"Personal build paths found in {name}")
         if not (contents / "Resources/Web/index.html").is_file():
             raise SystemExit("Missing bundled settings page")
         web = contents / "Resources/Web"

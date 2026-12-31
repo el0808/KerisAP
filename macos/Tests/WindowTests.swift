@@ -30,6 +30,7 @@ struct WindowTests {
         second.close()
         host.applicationWillTerminate(Notification(name: NSApplication.willTerminateNotification))
         print("PASS launch, open once, close and reopen, terminate")
+        await checkUpdates(page: page)
         await checkMenu(page: page)
         await checkEvents(page: page)
         let demo = AppDelegate(entry: page, demo: true)

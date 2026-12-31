@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<title>KERIS AP</title>
+<defs>
+  <linearGradient id="graphite" x1=".2" y1="0" x2=".7" y2="1">
+    <stop stop-color="#444650"/><stop offset=".34" stop-color="#282a32"/><stop offset=".78" stop-color="#121318"/><stop offset="1" stop-color="#08090c"/>
+  </linearGradient>
+  <linearGradient id="cherry" x1=".2" y1="0" x2=".8" y2="1">
+    <stop stop-color="#ff524a"/><stop offset=".43" stop-color="#ff143e"/><stop offset=".78" stop-color="#e40032"/><stop offset="1" stop-color="#b0002b"/>
+  </linearGradient>
+  <linearGradient id="silver" x1=".25" y1="0" x2=".68" y2="1">
+    <stop stop-color="#fff"/><stop offset=".45" stop-color="#f9fbff"/><stop offset="1" stop-color="#c0c6d2"/>
+  </linearGradient>
+  <linearGradient id="edge" x1="0" y1="0" x2=".35" y2="1">
+    <stop stop-color="white" stop-opacity=".57"/><stop offset=".5" stop-color="white" stop-opacity=".03"/><stop offset=".86" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".49"/>
+  </linearGradient>
+  <filter id="shadow" x="-25%" y="-25%" width="150%" height="160%" color-interpolation-filters="sRGB">
+    <feDropShadow dx="0" dy="19" stdDeviation="20" flood-color="#020109" flood-opacity=".29"/>
+  </filter>
+  <filter id="inset" x="-25%" y="-25%" width="150%" height="160%" color-interpolation-filters="sRGB">
+    <feDropShadow dx="0" dy="11" stdDeviation="10" flood-color="#080008" flood-opacity=".43"/>
+  </filter>
+  <path id="plate" d="M512 99H652C746 99 793 103 837 133C857 147 877 167 891 187C921 231 925 278 925 372V652C925 746 921 793 891 837C877 857 857 877 837 891C793 921 746 925 652 925H372C278 925 231 921 187 891C167 877 147 857 133 837C103 793 99 746 99 652V372C99 278 103 231 133 187C147 167 167 147 187 133C231 103 278 99 372 99Z"/>
+</defs>
+<use href="#plate" fill="url(#graphite)" filter="url(#shadow)" stroke="url(#edge)" stroke-width="5"/>
+<g filter="url(#inset)">
+ <path d="M306 257H451L308 765H163Z" fill="url(#cherry)"/>
+ <path d="M493 257H828L511 556L451 756L331 756Z" fill="url(#silver)"/>
+ <path d="M545 567L643 475L801 765H661Z" fill="url(#cherry)"/>
+ <path d="M493 257H828L447 426Z" fill="#fff" opacity=".8"/>
+</g>
+</svg>

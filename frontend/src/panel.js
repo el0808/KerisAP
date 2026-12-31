@@ -77,7 +77,7 @@ function setLogoMode(mode){
  settings.light=mode
 }
 function syncPreview(){
- const actions=shell.querySelector('.logoActions')
+ const actions=shell.querySelector('[data-logo-preview]')
  if(!actions)return
  const pending=changes(confirmed(),get()).light
  const start=actions.querySelector('[data-do=previewLogo]')
@@ -228,6 +228,7 @@ on(root,'click',ev=>{
   })
   return
  }
+ if(!demo&&s.prefs&&k==='checkForUpdates')return local.checkForUpdates()
  if(!demo&&(k==='prefs'||k==='back')){
   if(editing()&&!finishDpi(true))return
   s.prefs=k==='prefs'&&!s.prefs

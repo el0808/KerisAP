@@ -15,27 +15,20 @@
 
 应用版本以 [Info.plist](../macos/Info.plist) 的 `CFBundleShortVersionString` 和 `CFBundleVersion` 为准。前端、桥接和设备包有独立的内部版本号。首次安装依赖需要能访问 npm 和 Cargo 的软件源，缓存完备后可离线构建。
 
-## 从本地备份恢复
+## 获取源码
 
-工程本身已是 Git 仓库，可直接在原目录开发。只有换机或需要独立副本时才需要恢复。交付目录的三个文件用途不同。
-
-| 本地文件 | 内容 |
-| --- | --- |
-| `KerisAP-arm64.zip` | 测试通过的 Apple Silicon 应用，可以直接解压运行 |
-| `KerisAP-source.zip` | v0.3.2 源码、规格、工单、测试和文档，无 Git 历史 |
-| `KerisAP-v0.3.2.bundle` | 完整 Git 历史、main 分支和版本标签，可离线克隆 |
-
-如果拿到的是整套交付文件，先在交付目录运行 `shasum -a 256 -c SHA256SUMS`。在存放 bundle 的目录中执行以下命令。选择一个尚不存在的目标目录，以免覆盖正在使用的工程。
+要复现本次发布的构建 8，使用 v0.3.2 标签。以下命令检出固定版本，若准备开发下一版可直接克隆默认分支。
 
 ```sh
-git clone -b main ./KerisAP-v0.3.2.bundle KerisAP-restored
-cd KerisAP-restored
-git fsck --full
-git describe --tags --exact-match HEAD
-git status --short --branch
+git clone --branch v0.3.2 https://github.com/el0808/KerisAP.git
+cd KerisAP
 ```
 
-预期输出包含 `v0.3.2`，工作区无修改。此克隆的 origin 是本地备份文件。恢复仓库不需要网络，首次构建仍需预先准备依赖或联网获取。
+构建 7 发布前的提交保存在 `v0.3.2-build.7`。如本机保留了旧的 v0.3.2 标签，可先在新目录克隆确认版本，避免覆盖已有分支或修改。
+
+### 离线还原
+
+若已持有本地备份文件，可用 `git clone -b main ./KerisAP-v0.3.2-build.8.bundle KerisAP-restored` 恢复副本，进入目录后用 `git fsck --full` 和 `git describe --tags --exact-match HEAD` 核对。这个文件仅用于本地备份。GitHub Release 提供应用安装盘、备用 ZIP 及校验文件。
 
 ## 构建应用
 
@@ -126,3 +119,19 @@ python3 scripts/report_study.py tracking/main/bench-030/release
 - 界面改动沿用 [7 张原型基线](../frontend/baseline)。转场还应检查首帧、中间帧和快速返回，参考[电池离场测试](power-032.md)。
 - 字体已经内嵌。新中文文案可用 `python3 scripts/ui_font.py` 检查覆盖，检查与重新生成子集才需要带 WOFF2 支持的 fontTools。
 - 不把本机路径、系统设置、身份标识、原始设备日志、签名凭据或构建目录提交到 Git。应用包与校验文件单独保存。
+
+## 打包可下载的应用
+
+先完成交互构建和验证，再在 Apple Silicon Mac 上运行下列命令。安装盘背景使用与界面回放相同的独立渲染器，需要按上文设置 `KERIS_HEADLESS_SHELL`。打包依赖安装在构建目录，不进入应用。
+
+```sh
+python3 -m venv .build/release-tools
+.build/release-tools/bin/python -m pip install dmgbuild==1.6.7 ds-store==1.3.4 mac-alias==2.2.4
+.build/release-tools/bin/python scripts/package_release.py .build/downloads
+```
+
+打包脚本使用 macOS 的磁盘映像和签名工具。输出目录必须是新目录。发布时只上传 DMG、ZIP 与 SHA256SUMS。脚本创建并验证本地文件，不创建标签、不推送、不联系实际鼠标。首次打包验证使用了 Python 3.13。若检查未通过，请保留步骤与错误，重新生成时指定新目录。
+
+[图标源文件](../macos/Resources/KerisAP.svg)和编译后的 ICNS 均在仓库内。仅在修改图标时运行 `node scripts/render-icon.mjs`，再构建一次。普通应用构建不需要安装打包工具或浏览器。
+
+发布前确认 Git 标签、应用版本和下载文件使用同一份源码。查新服务以 `v主版本.次版本.补丁` 比较正式版，请为以后新增的版本递增三段版本号，不要只改构建号。

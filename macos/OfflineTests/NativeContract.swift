@@ -129,6 +129,7 @@ final class Replay {
 enum NativeContract {
     static func main() async {
         do {
+            try await appUpdates()
             try launchSafety()
             try pairedPowerOptions()
             try await receiverEvents()

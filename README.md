@@ -1,10 +1,16 @@
+<img src="macos/Resources/KerisAP.svg" width="96" alt="KERIS AP 红白刀锋图标">
+
 # KERIS AP
 
 给 **ROG Keris Wireless AimPoint（月刃 AP，P709）** 用的免费 macOS 菜单栏工具。插上 USB 数据线就能查看电量、调整四档 DPI 和回报率，也能在 3D 模型上预览侧键位置、Logo 灯效和电池状态。
 
-**v0.3.2 · 构建 7**　Apple Silicon · macOS 13.0 起 · 本地 Git 版本 · 非 ASUS 官方产品
+**v0.3.2 · 构建 8**　Apple Silicon · macOS 13.0 起 · 非 ASUS 官方产品
 
-[使用与安装](docs/getting-started.md) · [更新记录](CHANGELOG.md) · [本地恢复与开发](docs/development.md) · [素材与分发说明](docs/distribution.md)
+**[下载 Mac 安装盘（DMG）](https://github.com/el0808/KerisAP/releases/download/v0.3.2/KerisAP-v0.3.2-macOS-arm64.dmg)**　[备用 ZIP](https://github.com/el0808/KerisAP/releases/download/v0.3.2/KerisAP-v0.3.2-macOS-arm64.zip)　[校验值](https://github.com/el0808/KerisAP/releases/download/v0.3.2/SHA256SUMS)　[发布记录](https://github.com/el0808/KerisAP/releases/tag/v0.3.2)
+
+当前使用本地临时签名，未经 Apple 公证。首次打开可能被 macOS 拦截，请先阅读[安装说明](docs/getting-started.md)。
+
+[更新记录](CHANGELOG.md) · [开发与构建](docs/development.md) · [素材与分发说明](docs/distribution.md)
 
 ![KERIS AP 离线体验的性能页，当前选中第二档 800 DPI，回报率为 1000 Hz](docs/images/performance.png)
 
@@ -12,7 +18,9 @@
 
 ## 快速开始
 
-已有应用包时，退出旧版，解压后把 `KerisAP.app` 放到「应用程序」。双击打开，在屏幕顶部点 **KERIS → 打开设置…**。应用常驻菜单栏，Dock 没有图标。
+退出旧版，打开 DMG，把左侧的 `KerisAP.app` 拖进右侧的「应用程序」，然后从「应用程序」启动。屏幕顶部点 **KERIS → 打开设置…**。应用常驻菜单栏，Dock 没有图标。
+
+以后可在菜单栏选 **检查更新…**，或者在偏好设置里点击 **检查更新**。只在主动检查时访问 GitHub 正式发布渠道，发现新版后手动打开下载页。此功能不更新鼠标固件。
 
 - **只想先试界面**　选「打开离线体验…」，确认左侧写着「离线体验」。改键、配置切换、防抖和灯光都作用于临时副本，关掉体验窗口就会重置。
 - **连接真实鼠标**　用 USB 数据线连接月刃 AP。点击档位卡选择目标档位，点击卡片右上角的铅笔只编辑数值。回车确认草稿，Esc 取消输入。
@@ -32,7 +40,7 @@
 
 ## 从源码构建
 
-交付目录中的 `KerisAP-source.zip` 是当前源码快照，`KerisAP-v0.3.2.bundle` 保留了提交历史与版本标签。换机时按[本地恢复步骤](docs/development.md)操作即可，无需 GitHub 账号。
+用 [v0.3.2 标签](https://github.com/el0808/KerisAP/tree/v0.3.2) 获取构建 8 的源码。旧的本地构建 7 已单独保留在 [v0.3.2-build.7](https://github.com/el0808/KerisAP/tree/v0.3.2-build.7)。
 
 在装有 Xcode、Node.js、Rust 和 Python 3 的 Mac 上，从仓库根目录执行以下命令。首次构建需要获取锁文件中的依赖。第二条命令只启动离线体验。
 
@@ -50,4 +58,4 @@
 - [产品规格](approved-plan/spec.md) · [36 张工单与依赖](approved-plan/README.md) · [当前任务](tracking/main/task.md) · [进度](tracking/main/progress.md) · [已知问题](tracking/main/issue.md)
 - [分版本实测](tracking/main/live-030.md) · [Logo 修复](docs/lighting-031.md) · [电源转场修复](docs/power-032.md) · [0.3.0 性能记录](docs/performance-030.md)
 
-本项目免费，当前仅供个人测试。中文界面采用霞鹜 975 圆体子集，随包保留 [SIL OFL 1.1 声明](frontend/public/NOTICE.txt)。第三方代码、ROG 字体与标志、模型等素材的来源和适用范围见[分发说明](docs/distribution.md)。
+本项目提供免费下载。中文界面采用霞鹜 975 圆体子集，随包保留 [SIL OFL 1.1 声明](frontend/public/NOTICE.txt)。第三方代码、ROG 字体与标志、模型等素材的来源和适用范围见[分发说明](docs/distribution.md)。

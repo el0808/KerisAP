@@ -11,14 +11,17 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     private let title: String
     private let monitor: DeviceMonitor?
     private let preferences: LocalPreferences?
+    private let updates: AppUpdates?
     var didClose: (() -> Void)?
     var isKey: Bool { settingsWindow?.isKeyWindow == true }
 
-    init(entry: URL, monitor: DeviceMonitor?, preferences: LocalPreferences?, title: String = "KERIS AP") {
+    init(entry: URL, monitor: DeviceMonitor?, preferences: LocalPreferences?,
+         updates: AppUpdates? = nil, title: String = "KERIS AP") {
         self.entry = entry
         self.title = title
         self.monitor = monitor
         self.preferences = preferences
+        self.updates = updates
     }
 
     func close() { settingsWindow?.close() }
@@ -46,7 +49,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
         window.isReleasedWhenClosed = false
         window.contentMinSize = NSSize(width: 850, height: 552.5)
         window.contentAspectRatio = NSSize(width: 100, height: 65)
-        let page = SettingsPage(entry: entry, monitor: monitor, preferences: preferences)
+        let page = SettingsPage(entry: entry, monitor: monitor, preferences: preferences, updates: updates)
         monitor?.openWindow { [weak page] snapshot in page?.push(snapshot) }
         self.page = page
         window.contentView = page.web

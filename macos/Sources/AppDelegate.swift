@@ -11,10 +11,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let demo: Bool
     private let monitor: DeviceMonitor?
     private let preferences: LocalPreferences?
+    private let updates: AppUpdates?
 
-    init(entry: URL, demo: Bool = false, probe: URL? = nil, replay: URL? = nil, practice: PracticeSession? = nil) {
+    init(entry: URL, demo: Bool = false, probe: URL? = nil, replay: URL? = nil, practice: PracticeSession? = nil,
+         updates: AppUpdates? = nil) {
         let replay = practice?.file ?? replay
         self.entry = entry
+        self.updates = !demo && replay == nil ? updates : nil
         helper = probe
         let path = entry.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("advanced.json")
         fixture = !demo && practice == nil && probe != nil && FileManager.default.fileExists(atPath: path.path) ? path : nil
@@ -56,6 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.preferences?.observe(snapshot)
             }
         }
+        updates?.install(in: menu)
         menu.addItem(.separator())
         menu.addItem(withTitle: "退出 KERIS AP", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         statusItem.menu = menu
@@ -72,7 +76,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc func openSettings() {
         if primary == nil {
-            let window = SettingsWindow(entry: entry, monitor: monitor, preferences: preferences)
+            let window = SettingsWindow(entry: entry, monitor: monitor, preferences: preferences, updates: updates)
             window.didClose = { [weak self] in self?.primary = nil }
             primary = window
         }
@@ -113,6 +117,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        updates?.stop()
         preferences?.stop()
         monitor?.stop()
         exercise?.close()

@@ -9,6 +9,7 @@ const initial={v:1,status:'preferences',login:false,notifications:false}
 let browser
 before(async()=>{browser=await startBrowser()})
 after(async()=>{await browser.close()})
+const releasePreferences={...initial,appVersion:'0.3.2',appBuild:'8'}
 const show=async page=>{
  const button=page.getByRole('button',{name:'偏好设置'})
  assert.equal(await button.count(),1)
@@ -147,5 +148,107 @@ test('pending login remains visible and reversible after notification success an
  assert.doesNotMatch(await status.innerText(),/登录项/)
  assert.deepEqual(calls.filter(r=>r.op==='setPreference').map(r=>[r.key,r.enabled]),
   [['notifications',true],['login',false]])
+ assert.deepEqual(errors,[])
+})
+
+test('check for updates is manual, works with no device and never submits a device request',async t=>{
+ let finish
+ const {page,calls,errors}=await open(browser,'',r=>{
+  if(r.op==='snapshot')return {v:1,status:'offline',revision:1}
+  if(r.op==='checkForUpdates')return new Promise(resolve=>{finish=resolve})
+  return releasePreferences
+ })
+ t.after(()=>page.close())
+ await show(page)
+ const update=page.getByRole('button',{name:'检查更新',exact:true})
+ assert.equal(await update.count(),1)
+ assert.match(await page.locator('main').innerText(),/0\.3\.2.*8/)
+ assert.deepEqual(calls.map(r=>r.op),['snapshot','preferences'])
+ await update.click()
+ await settle(page)
+ assert.equal(await page.getByRole('button',{name:/正在检查/}).isDisabled(),true)
+ assert.deepEqual(calls.at(-1),{v:1,op:'checkForUpdates'})
+ finish({v:1,status:'appUpdate',result:'current'})
+ await settle(page)
+ assert.ok(await update.isEnabled())
+ assert.match(await page.locator('main').innerText(),/已是最新/)
+ assert.deepEqual(calls.map(r=>r.op),['snapshot','preferences','checkForUpdates'])
+ assert.deepEqual(errors,[])
+})
+
+test('check for updates links to this project only on a valid response and does not touch a draft',async t=>{
+ const results=[
+  {result:'available',version:'0.3.10',url:'https://example.invalid/foo'},
+  {result:'available',version:'x<script>'},
+  {result:'limited'},{result:'unavailable'},{result:'missing'}
+ ]
+ const {page,calls,errors}=await open(browser,'',r=>{
+  if(r.op==='snapshot')return online
+  if(r.op==='draft')return {v:1,status:'draft'}
+  if(r.op==='checkForUpdates')return {v:1,status:'appUpdate',...results.shift()}
+  return releasePreferences
+ })
+ t.after(()=>page.close())
+ await page.setViewportSize({width:850,height:553})
+ await chooseRate(page)
+ await show(page)
+ const update=page.getByRole('button',{name:'检查更新'})
+ const link=page.getByRole('link',{name:'打开下载页'})
+ await update.click()
+ await settle(page)
+ assert.match(await page.locator('main').innerText(),/0\.3\.10/)
+ assert.equal(await link.getAttribute('href'),'https://github.com/el0808/KerisAP/releases/latest')
+ for(const detail of [/未能检查/,/请求次数/,/未能检查/,/尚无/]){
+  await update.click()
+  await settle(page)
+  const text=await page.locator('main').innerText()
+  assert.match(text,detail)
+  assert.doesNotMatch(text,/已是最新|0\.3\.10/)
+  assert.equal(await link.count(),0)
+ }
+ await back(page)
+ assert.equal(await page.getByRole('button',{name:'应用'}).isEnabled(),true)
+ assert.equal(calls.some(r=>r.op==='apply'),false)
+ assert.deepEqual(errors,[])
+})
+
+test('an update started in the menu reports busy and the settings remain usable',async t=>{
+ const {page,calls,errors}=await open(browser,'',r=>{
+  if(r.op==='snapshot')return online
+  if(r.op==='checkForUpdates')return {v:1,status:'appUpdate',result:'busy'}
+  return releasePreferences
+ })
+ t.after(()=>page.close())
+ await show(page)
+ await page.getByRole('button',{name:'检查更新'}).click()
+ await settle(page)
+ assert.match(await page.locator('main').innerText(),/正在检查更新/)
+ assert.equal(await control(page,'login').isEnabled(),true)
+ assert.equal(calls.filter(r=>r.op==='checkForUpdates').length,1)
+ assert.deepEqual(errors,[])
+})
+
+test('first opening preferences from a lit device keeps both system settings and application updates usable',async t=>{
+ const unit={...online,light:{mode:'off',brightness:0,color:'#000000'},
+  capabilities:{...online.capabilities,editable:['light','rate'],lightModes:['static','off']}}
+ const {page,calls,errors}=await open(browser,'',r=>{
+  if(r.op==='snapshot')return unit
+  if(r.op==='draft')return {v:1,status:'draft'}
+  if(r.op==='checkForUpdates')return {v:1,status:'appUpdate',result:'current'}
+  return releasePreferences
+ })
+ t.after(()=>page.close())
+ await page.getByRole('button',{name:'灯光效果'}).click()
+ await page.getByRole('button',{name:'点亮预览'}).click()
+ await show(page)
+ assert.deepEqual(errors,[])
+ assert.equal(await control(page,'login').isEnabled(),true)
+ await page.getByRole('button',{name:'检查更新'}).click()
+ await settle(page)
+ assert.match(await page.locator('main').innerText(),/已是最新/)
+ await back(page)
+ assert.equal(await page.getByRole('button',{name:'结束预览'}).isVisible(),true)
+ assert.equal(await page.locator('[data-field=intensity]').inputValue(),'100')
+ assert.equal(calls.some(r=>r.op==='apply'),false)
  assert.deepEqual(errors,[])
 })
