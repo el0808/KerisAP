@@ -19,6 +19,7 @@ for n in 16 32 128 256 512; do
         test -s "$tmp/App.iconset/icon_${n}x${n}${scale}.png"
     done
 done
-test "$(plutil -extract CFBundleVersion raw "$app/Contents/Info.plist")" = "8"
+test "$(plutil -extract CFBundleVersion raw "$app/Contents/Info.plist")" = "12"
+test "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" = "local.kerisap.manager.studio"
 codesign --verify --strict --deep "$app"
 echo 'PASS menu-only application bundle, relative web assets and ad-hoc signature'

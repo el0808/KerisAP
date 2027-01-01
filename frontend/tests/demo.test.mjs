@@ -12,23 +12,36 @@ test('offline demo preserves seven approved views, one canvas, one fixed thumbna
  assert.deepEqual(errors,[])
  assert.match(await page.locator('body').innerText(),/演示/)
  const canvas=await page.locator('.threeMouse').elementHandle()
- const thumb=await page.locator('.thumb').screenshot()
+ // The studio backdrop changes behind the transparent device rail. Compare
+ // the actual image and orientation here, and its on-screen pixels per view below.
+ const photo=()=>page.locator('.thumb img').evaluate(async el=>{
+  await el.decode()
+  const style=getComputedStyle(el)
+  return [el.src,style.transform,style.rotate,el.clientWidth,el.clientHeight]
+ })
+ const thumb=await photo()
  await visitAll(page, async(name,area)=>{
   assert.equal(await page.locator('.threeMouse').count(),1)
   assert.ok(await canvas.evaluate(c=>c.isConnected))
-  assert.ok((await page.locator('.thumb').screenshot()).equals(thumb))
-  const reference=PNG.sync.read(readFileSync('baseline/'+name+'.png'))
+  assert.deepEqual(await photo(),thumb)
+  const reference=PNG.sync.read(readFileSync('baseline/studio/'+name+'.png'))
   const image=PNG.sync.read(await area.screenshot())
   assert.equal(image.width,reference.width)
   assert.equal(image.height,reference.height)
+  const thumbBox=await page.locator('.thumb').boundingBox()
   let changed=0, thumbChanges=0
   for(let i=0;i<image.data.length;i+=4){
    // Explicit demo label is the only permitted layout difference.
    if(image.width===viewport.width && (i/4%image.width)<105 && (i/4/image.width)>175 && (i/4/image.width)<210)continue
-   if([0,1,2,3].some(c=>Math.abs(image.data[i+c]-reference.data[i+c])>8)){changed++; if(image.width===viewport.width && i/4%image.width<105 && i/4/image.width<170)thumbChanges++}
+   if([0,1,2,3].some(c=>Math.abs(image.data[i+c]-reference.data[i+c])>8)){
+    changed++
+    const x=i/4%image.width,y=Math.floor(i/4/image.width)
+    if(image.width===viewport.width&&x>=thumbBox.x&&x<thumbBox.x+thumbBox.width&&
+       y>=thumbBox.y&&y<thumbBox.y+thumbBox.height)thumbChanges++
+   }
   }
   t.diagnostic(name+' '+changed+' changed pixels')
-  assert.equal(thumbChanges,0,'top view PNG should match the original canvas')
+  assert.equal(thumbChanges,0,'top view must match the approved Studio preview')
   assert.ok(changed<image.width*image.height*.004,name+': '+changed+' pixels differ')
  })
  assert.deepEqual(calls,[])
@@ -74,7 +87,7 @@ test('all five physical targets use row space, focus and off-number hitboxes wit
  await page.close()
 })
 
-test('rapid selection ends at final pose with no free rotation or continued redraw',async()=>{
+test('rapid selection reaches the final pose, allows dragging and settles without ongoing redraw',async()=>{
  const {page,errors}=await open(browser,'?demo=1',null,'no-preference')
  for(const i of [2,0,3,4,1])await page.locator('[data-do="tab"][data-v="'+i+'"]').click()
  await page.locator('.mapPick[data-v="5"]').click()
@@ -91,7 +104,11 @@ test('rapid selection ends at final pose with no free rotation or continued redr
  await page.mouse.move(0,0)
  await settle(page)
  assert.equal(await page.evaluate(()=>window.getSelection().toString()),'')
- assert.ok(still.equals(await stage.screenshot()))
+ await page.waitForTimeout(2900)
+ const rotated=await stage.screenshot()
+ assert.ok(!still.equals(rotated),'drag should change the free camera')
+ await page.waitForTimeout(200)
+ assert.ok(rotated.equals(await stage.screenshot()),'released camera did not settle')
  assert.deepEqual(errors,[])
  await page.close()
 })

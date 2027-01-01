@@ -6,7 +6,7 @@ test('the approved reference contains all five distinct views and both thumb but
  const names=['performance','keys','lighting','power','firmware','front','back']
  const hashes=new Set()
  for (const name of names){
-  const data=readFileSync('baseline/'+name+'.png')
+  const data=readFileSync('baseline/studio/'+name+'.png')
   const png=PNG.sync.read(data)
   assert.ok(png.width>300 && png.height>200)
   hashes.add(data.toString('base64'))

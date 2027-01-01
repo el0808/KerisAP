@@ -6,7 +6,7 @@ extension LocalPreferences {
     /// Command-line tests and unbundled previews must never request OS access.
     static func packaged() -> LocalPreferences? {
         guard Bundle.main.bundleURL.pathExtension == "app",
-              let id = Bundle.main.bundleIdentifier, id == "local.kerisap.manager" else { return nil }
+              let id = Bundle.main.bundleIdentifier, id == "local.kerisap.manager.studio" else { return nil }
         let defaults = UserDefaults.standard
         return persisted(domain: defaults.persistentDomain(forName: id) ?? [:], system: MacPreferences()) {
             defaults.set($1, forKey: $0)

@@ -116,7 +116,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  --pad:clamp(16px,2.82cqw,42px);--thick:clamp(3px,.31cqw,5px);
  font-size:var(--sz);line-height:1.42;position:relative;display:grid;grid-template-columns:var(--rail) minmax(0,1.07fr) minmax(306px,1fr);
  grid-template-rows:minmax(0,1fr);height:clamp(548px,65cqw,887px);
- background:radial-gradient(ellipse 42% 78% at 10% 8%,#505258 0%,#393b40 30%,transparent 91%),radial-gradient(ellipse 60% 94% at 69% 33%,#363538 0%,#1e1e20 38%,transparent 76%),linear-gradient(125deg,#16171a 0%,#1e1f22 32%,#101012 67%,#070709 100%);border-radius:clamp(8px,.95cqw,15px);
+ background:radial-gradient(ellipse 60% 84% at 74% 37%,#212328,transparent 79%),linear-gradient(130deg,#101217,#0d0e11 75%,#08090b);border-radius:clamp(8px,.95cqw,15px);
  box-shadow:inset 0 0 0 1px #ffffff22;border:1px solid #060608;overflow:hidden;isolation:isolate
 }
 #svapcaps .apDevice15 .shell:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");mix-blend-mode:overlay;opacity:var(--noise,.18)}
@@ -130,31 +130,35 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #svapcaps .apDevice15 svg{display:block;flex:none}
 #svapcaps .apDevice15 button:focus-visible,#svapcaps .apDevice15 select:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 #svapcaps .apDevice15 button:hover:not(:disabled){color:#fff}
-#svapcaps .apDevice15 aside{grid-column:1;grid-row:1;display:flex;flex-direction:column;min-width:0;background:linear-gradient(#14151977,#131417ad 36%,#101012bc);border-right:1px solid #ffffff20;z-index:2}
-#svapcaps .apDevice15 .traffic{height:var(--bar);display:flex;align-items:center;justify-content:center;gap:clamp(6px,.62cqw,9px);border-bottom:1px solid #ffffff2e}
+#svapcaps .apDevice15 aside{grid-column:1;grid-row:1;display:flex;flex-direction:column;min-width:0;background:none;position:relative;isolation:isolate;z-index:2}
+#svapcaps .apDevice15 .traffic{height:var(--bar);display:flex;align-items:center;justify-content:center;gap:clamp(6px,.62cqw,9px)}
 #svapcaps .apDevice15 .traffic i{width:clamp(9px,.94cqw,13px);aspect-ratio:1;background:#ff6059;border-radius:50%}
 #svapcaps .apDevice15 .traffic i+i{background:#ffbd30}
 #svapcaps .apDevice15 .traffic i+i+i{background:#26c940}
-#svapcaps .apDevice15 .choice,#svapcaps .apDevice15 .prefs{display:flex;flex-direction:column;width:100%;position:relative;color:#c5c5cc;border-bottom:1px solid #ffffff1e;gap:0;font-size:var(--sm);font-weight:400}
+#svapcaps .apDevice15 .choice,#svapcaps .apDevice15 .prefs{display:flex;flex-direction:column;width:100%;position:relative;color:#c5c5cc;gap:0;font-size:var(--sm);font-weight:400}
 #svapcaps .apDevice15 .choice{height:clamp(103px,11.08cqw,153px);padding:.55em 0 .90em;justify-content:flex-start}
 #svapcaps .apDevice15 .choice .thumb{display:flex;flex:1;width:74%;min-height:0;justify-content:center;align-items:center;margin-bottom:.32em}
 #svapcaps .apDevice15 .thumb svg{width:100%;height:auto;max-height:94%;transform:none;rotate:none;filter:drop-shadow(0 2px 2px #0004)}
 #svapcaps .apDevice15 [data-mouse-thumbnail]{display:flex;justify-content:center;height:100%;width:100%;align-items:center}
-#svapcaps .apDevice15 [data-mouse-thumbnail] canvas{display:block;object-fit:contain;height:100%;width:100%;filter:drop-shadow(0 2px 2px #0005)}
+#svapcaps .apDevice15 [data-mouse-thumbnail] img{display:block;object-fit:contain;height:100%;width:100%;filter:drop-shadow(0 2px 2px #0005)}
 #svapcaps .apDevice15 .choice .label{flex:none;line-height:1.35;white-space:nowrap;font-size:clamp(10.4px,calc(var(--rail) * .134),17px);letter-spacing:.015em}
 #svapcaps .apDevice15 .choice .pct{line-height:1.55;font-size:.96em;color:#dedee3}
-#svapcaps .apDevice15 aside button:hover{background-color:#ffffff0e}
-#svapcaps .apDevice15 aside button[aria-pressed=true]{background:#ffffff1f;color:#fff}
+#svapcaps .apDevice15 aside:after{content:"";position:absolute;inset:0 -57% 0 0;pointer-events:none;z-index:-1;background:linear-gradient(90deg,#101115fa 0%,#101115ef 27%,#101115d2 44%,#1011159c 56%,#10111560 67%,#1011152a 78%,#1011150a 90%,transparent)}
+#svapcaps .apDevice15 aside button:hover{background:linear-gradient(90deg,#ffffff0e 30%,transparent)}
+#svapcaps .apDevice15 aside button[aria-pressed=true]{background:linear-gradient(90deg,#ffffff37 0%,#ffffff2b 20%,#ffffff1b 43%,#ffffff0e 63%,#ffffff04 84%,#ffffff00 100%);color:#fff}
 #svapcaps .apDevice15 aside button[aria-pressed=true]:before{content:"";position:absolute;inset:0 auto 0 0;width:var(--thick);background:var(--scarlet)}
-#svapcaps .apDevice15 .prefs{font-weight:700;letter-spacing:.02em;margin-top:auto;height:var(--base);border-bottom:0;border-top:1px solid #ffffff22;gap:.44em}
+#svapcaps .apDevice15 .prefs{font-weight:700;letter-spacing:.02em;margin-top:auto;height:var(--base);gap:.44em}
 #svapcaps .apDevice15 .prefs svg{width:1.43em;height:1.43em}
 #svapcaps .apDevice15 .stage{position:relative;isolation:isolate;min-width:0;grid-column:2;grid-row:1;overflow:hidden}
-#svapcaps .apDevice15 .racing{position:absolute;inset:0;z-index:-1;clip-path:polygon(55.1% 0,92.9% 0,42.8% 100%,5.1% 100%,55.1% 0,96.4% 0,100% 0,49.9% 100%,46.3% 100%,96.4% 0);background:linear-gradient(178deg,color-mix(in srgb,var(--scarlet) 95%,#ff5176),color-mix(in srgb,var(--scarlet) 88%,#f7444d) 42%,color-mix(in srgb,var(--scarlet) 52%,#be2620) 100%)}
+
 #svapcaps .apDevice15 .stage .eye{position:absolute;top:1.4%;left:3.35%;width:10.6%;min-width:42px;max-width:71px;height:auto;color:var(--scarlet);z-index:2}
 #svapcaps .apDevice15 .art{position:absolute;inset:0;display:grid;place-items:center}
-#svapcaps .apDevice15 .renderSlot{width:100%;aspect-ratio:1;position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);isolation:isolate}
+#svapcaps .apDevice15 .renderSlot{width:100%;aspect-ratio:1;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);isolation:isolate}
 #svapcaps .apDevice15 .threeMouse,#svapcaps .apDevice15 .energyGlow{display:block;position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;user-select:none}
-#svapcaps .apDevice15 .threeMouse{filter:drop-shadow(5px 12px 6px #0006)}
+#svapcaps .apDevice15 .threeMouse{filter:none}
+#svapcaps .apDevice15 .art{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#svapcaps .apDevice15 .art.orbiting{cursor:grabbing}
+#svapcaps .apDevice15 .art.orbiting [data-mark]{pointer-events:none!important}
 
 #svapcaps .apDevice15 .energyGlow{animation:svglow 3.6s cubic-bezier(.45,0,.55,1) infinite -.65s}
 #svapcaps .apDevice15 [hidden]{display:none!important}
@@ -290,7 +294,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  #svapcaps .apDevice15 .status{font-size:11.5px}
  #svapcaps .apDevice15 .actions{width:51%}
  #svapcaps .apDevice15 .actions .apply{width:68%}
- #svapcaps .apDevice15 .renderSlot{width:min(103%,390px)}
+ #svapcaps .apDevice15 .renderSlot{width:min(100%,390px)}
  #svapcaps .apDevice15 button[data-mark]{font-size:11px;width:1.9em}
 }
 @container apWindow (max-width:700px){
@@ -299,15 +303,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  #svapcaps .apDevice15 .status{font-size:11px}
  #svapcaps .apDevice15 .actions{width:49%}
  #svapcaps .apDevice15 .actions .apply{width:67%}
- #svapcaps .apDevice15 .renderSlot{width:103%;top:47%}
+ #svapcaps .apDevice15 .renderSlot{width:96%;top:50%}
 }
 @container apWindow (max-width:595px){
  #svapcaps .apDevice15 .shell{--bar:44px;--rail:76px;--base:51px;--pad:clamp(18px,5cqw,28px);grid-template-columns:var(--rail) minmax(0,1fr);grid-template-rows:clamp(230px,54cqw,300px) auto;height:auto;min-height:0}
  #svapcaps .apDevice15 aside{grid-row:1/3}
  #svapcaps .apDevice15 .stage{grid-column:2;grid-row:1;overflow:hidden}
  #svapcaps .apDevice15 .stage .eye{top:6%;left:6%;min-width:32px;width:11%}
- #svapcaps .apDevice15 .renderSlot{width:auto;height:100%;top:45%}
- #svapcaps .apDevice15 .racing{clip-path:polygon(44% 0,75% 0,52% 100%,21% 100%,44% 0,79% 0,82% 0,59% 100%,56% 100%,79% 0)}
+ #svapcaps .apDevice15 .renderSlot{width:auto;height:100%;top:50%}
  #svapcaps .apDevice15 main{grid-column:2;grid-row:2;background:linear-gradient(#1313158f,#0d0d10b5);grid-template-rows:var(--bar) minmax(372px,auto) var(--base)}
  #svapcaps .apDevice15 nav{margin-inline:calc(var(--pad) - 4px)}
  #svapcaps .apDevice15 .forms{padding-top:20px;gap:26px;padding-bottom:18px}

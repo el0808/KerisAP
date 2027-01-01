@@ -37,10 +37,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                               observeStage: observeStage)
     }
 
+    private func updateStatus(_ snapshot: DeviceSnapshot? = nil) {
+        guard let button = statusItem?.button else { return }
+        let source = monitor?.isPractice == true ? "离线体验 · " : monitor?.isReplay == true ? "回放 · " : ""
+        let state = snapshot?.menuTitle ?? (demo ? "演示" : "读取中")
+        let description = source + (snapshot?.toolTip ?? "KERIS AP · \(state)")
+        button.title = source + state
+        button.toolTip = description
+        button.setAccessibilityLabel(description)
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        let source = monitor?.isPractice == true ? "离线体验 · " : monitor?.isReplay == true ? "回放 · " : ""
-        statusItem.button?.title = demo ? "KERIS 演示" : source + "KERIS 读取中"
+        if let button = statusItem.button {
+            button.image = NSImage(systemSymbolName: "computermouse", accessibilityDescription: "KERIS AP")?
+                .withSymbolConfiguration(.init(pointSize: 15, weight: .medium))
+            button.imagePosition = .imageLeading
+        }
         let menu = NSMenu()
         let open = menu.addItem(withTitle: "打开设置…", action: #selector(openSettings), keyEquivalent: ",")
         open.target = self
@@ -54,8 +67,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             #endif
             monitor.onChange = { [weak self] snapshot in
-                self?.statusItem?.button?.title = source + snapshot.menuTitle
-                self?.statusItem?.button?.toolTip = source + snapshot.toolTip
+                self?.updateStatus(snapshot)
                 self?.preferences?.observe(snapshot)
             }
         }
@@ -64,6 +76,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(withTitle: "退出 KERIS AP", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         statusItem.menu = menu
         self.statusItem = statusItem
+        updateStatus()
         monitor?.start()
         if demo || CommandLine.arguments.contains("--show") { openSettings() }
     }

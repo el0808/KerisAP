@@ -1,3 +1,4 @@
+import {createStudio,room,foldButton,hotDeck,quickCard} from './studio.js'
 import {createEditor,sameDevice} from './editor'
 import {practiceActions} from './mac-actions'
 import {inspections} from './inspection'
@@ -6,7 +7,7 @@ import {connectionName} from './equipment'
 import {localPreferences} from './preferences'
 import {canEdit,changes,usesColor,sameOriginal} from './draft'
 import {pageView,logoPalette} from './page-views.js'
-import thumbnail from './keris-top.png'
+import thumbnail from './keris-top.webp'
 import {feature,visiblePages,keyNames,kerisAP} from './features'
 import {applyTheme} from './appearance'
 import {icon,emblem} from './artwork.js'
@@ -17,19 +18,12 @@ import {allowsEdit,confirmProfile,individualEdit} from './practice.js'
 import {btn,toggle,group} from './controls.js'
 
 import {percentage, traffic, liveFooter, emptyPage, readings} from './readings.js'
-// Put the captured top view on a static surface once. Drawing it at native
-// resolution preserves the original scaling filter without rebuilding geometry.
+// Static top view never follows the 3D camera.
 function createThumbnail(){
- const surface=document.createElement('canvas')
- surface.setAttribute('aria-hidden','true')
- const png=new Image()
- png.onload=()=>{
-  surface.width=png.naturalWidth
-  surface.height=png.naturalHeight
-  surface.getContext('2d').drawImage(png,0,0)
- }
- png.src=thumbnail
- return surface
+ const image=new Image()
+ image.alt=''
+ image.src=thumbnail
+ return image
 }
 
 export function mountPanel(root, {demo,refresh,submit,startNewSession}) {
@@ -58,7 +52,8 @@ const can=(key,index)=>demo||!editor.locked&&allowsEdit(snapshot,get(),key,index
 const stage=()=>editor?.stage()
 const confirmed=()=>snapshot?.settings
 
-const {perf,editDpi,updateDpi,finishDpi,editing,syncStage}=performanceView({demo,s,get,shell,on,updateFoot,can,confirmed,stage})
+const {perf,editDpi,updateDpi,finishDpi,editing,syncStage,syncSelection}=performanceView({demo,s,get,shell,on,updateFoot,can,confirmed,stage})
+const studio=createStudio({s,shell,device:()=>snapshot,viewer:()=>viewer,draw,finishDpi,closePick,on})
 const checking=[false]
 function restoreLogo(){
  const settings=get(),original=confirmed()
@@ -90,9 +85,11 @@ function forms(){
  const actions=!demo&&snapshot.practiceActions&&!changed()&&!editor.locked?mac:null
  return pageView({demo,s,m:get(),snapshot,can,perf,checking,tints,selected:s.mapKey,observation:inspection?.value,actions})
 }
+function markers(){
+ return s.tab===feature.buttons?keyNames.map((n,i)=>btn('locate',i+1,(i+1)+'<span class="markLeader" aria-hidden="true"></span>',s.mapKey===i+1,'data-mark="'+(i+1)+'" aria-label="高亮'+n+'"')).join(''):''
+}
 function art(){
- const pins=s.tab===feature.buttons?keyNames.map((n,i)=>btn('locate',i+1,(i+1)+'<span class="markLeader" aria-hidden="true"></span>',s.mapKey===i+1,'data-mark="'+(i+1)+'" aria-label="高亮'+n+'"')).join(''):''
- return '<div class="renderSlot">'+pins+'</div>'
+ return '<div class="renderSlot">'+markers()+'</div>'+hotDeck
 }
 function updateModel(){viewer.move()}
 function footer(message){
@@ -160,11 +157,30 @@ function syncSnap(){
 function modelStage(show=true){
  const model=show?`<svg class="eye" viewBox="0 0 128 69" fill="currentColor" aria-hidden="true"><path d="${emblem}"/></svg>
  <div class="art">${art()}</div>`:''
- return '<div class="stage"'+(show?' aria-label="'+deviceName+'"':'')+'><div class="racing"></div>'+model+'</div>'
+ return room+'<div class="stage"'+(show?' aria-label="'+deviceName+'"':'')+'>'+model+'</div>'
 }
 function attachViewer(){
- viewer??=makeViewer({s,get,shell,design,tints,on})
+ viewer??=makeViewer({s,get,shell,design,tints,on,overview:studio.overview,canSpot:studio.canSpot,showQuick:studio.showQuick,hideQuick:studio.hideQuick})
  viewer.attach()
+}
+function panelBody(message){
+ const prefs=!demo?(s.prefs?local.view(snapshot.replay)+readings(-1,snapshot):''):'<div class="appPrefs"><h1>偏好设置</h1>'+group(toggle('登录时启动 Squire','login',s.login)+toggle('显示低电量通知','alert',s.alert))+'<small>预览中的选择不会更改系统设置。</small></div>'
+ const quick=s.quick>=0
+ return `<div class="forms ${s.tab===feature.performance&&!s.prefs?'isPerf':s.prefs&&!demo?'localPrefs':''}">${quick?'':s.prefs?prefs:forms()}</div>${s.prefs||quick?'':'<footer>'+footer(message)+'</footer>'}`
+}
+function showTab(message){
+ closePick()
+ const slot=shell.querySelector('.renderSlot')
+ slot.querySelectorAll('[data-mark]').forEach(mark=>mark.remove())
+ slot.insertAdjacentHTML('beforeend',markers())
+ const main=shell.querySelector('main')
+ for(const tab of main.querySelectorAll('[data-do=tab]')){
+  tab.setAttribute('aria-pressed',String(Number(tab.dataset.v)===s.tab))
+ }
+ main.querySelector('.forms').remove()
+ main.querySelector('footer').remove()
+ main.insertAdjacentHTML('beforeend',panelBody(message))
+ syncPanel(message)
 }
 function draw(message){
  closePick()
@@ -173,6 +189,7 @@ function draw(message){
  if(!snapshot.online){
   const display=inspection.value?.logo&&!s.prefs
   shell.innerHTML=emptyPage(snapshot,editor.offlineWarning,prefsButton,inspection.value,modelStage(!!display))
+  studio.sync()
   if(display){
    s.batteryPct=inspection.value.battery
    syncBattery()
@@ -186,16 +203,24 @@ function draw(message){
  }
  const items=btn('dev',0,'<span class="thumb"><span data-mouse-thumbnail></span></span>'+devicePlate+chargeLabel(),!s.prefs,'class="choice"')
  const source=demo?'':'<small class="sourceLabel"></small>'
- const prefs=!demo?(s.prefs?local.view(snapshot.replay)+readings(-1,snapshot):''):'<div class="appPrefs"><h1>偏好设置</h1>'+group(toggle('登录时启动 Squire','login',s.login)+toggle('显示低电量通知','alert',s.alert))+'<small>预览中的选择不会更改系统设置。</small></div>'
- const nav=s.prefs?backButton:deviceTabs()
+ const quick=s.quick>=0
+ const nav=quick?'':s.prefs?backButton:deviceTabs()
+ const quickPanel=quick?quickCard({s,m:get(),rates:snapshot.capabilities.rates,can,forms,footer:footer(message)}):''
  const sample=!demo&&snapshot.settings.generation?'离线体验':'回放'
  const layout=`<aside aria-label="我的设备">${traffic}${items}${source}${demo?'<small class="sample">演示</small>':snapshot.replay?'<small class="sample">'+sample+'</small>':''}
  ${prefsButton}</aside>
  ${modelStage()}
- <main><nav aria-label="设备设置">${nav}</nav>
- <div class="forms ${s.tab===feature.performance&&!s.prefs?'isPerf':s.prefs&&!demo?'localPrefs':''}">${s.prefs?prefs:forms()}</div>
- ${s.prefs?'':'<footer>'+footer(message)+'</footer>'}</main>`
+ ${s.prefs?'':foldButton}
+ <main id="keris-options"><nav aria-label="设备设置">${nav}</nav>
+ ${panelBody(message)}</main>
+ ${quickPanel}`
  shell.innerHTML=layout
+ studio.sync()
+ thumbnailSurface??=createThumbnail()
+ shell.querySelector('[data-mouse-thumbnail]').appendChild(thumbnailSurface)
+ syncPanel(message)
+}
+function syncPanel(message){
  if(!demo){
   if(s.prefs)local.sync()
   syncSnap()
@@ -203,8 +228,6 @@ function draw(message){
  }
  decorate(shell)
  syncBattery()
- thumbnailSurface??=createThumbnail()
- shell.querySelector('[data-mouse-thumbnail]').appendChild(thumbnailSurface)
  attachViewer()
 }
 on(root,'click',ev=>{
@@ -229,14 +252,14 @@ on(root,'click',ev=>{
   return
  }
  if(!demo&&s.prefs&&k==='checkForUpdates')return local.checkForUpdates()
- if(!demo&&(k==='prefs'||k==='back')){
-  if(editing()&&!finishDpi(true))return
-  s.prefs=k==='prefs'&&!s.prefs
-  draw()
-  if(s.prefs)local.load()
+ if(k==='spot'){studio.showQuick(v);return}
+ if(k==='dismiss'){studio.hideQuick();return}
+ if(k==='fold'){studio.fold();return}
+ if(k==='prefs'||k==='back'||k==='dev'){
+  if(studio.preferences(k==='prefs')&&s.prefs)local?.load()
   return
  }
- if(!demo&&(!snapshot.online||!['locate','tab','dev','active','edit','rate','apply','undo','angle','hue','previewLogo','undoLogo'].includes(k)))return
+ if(!demo&&(!snapshot.online||!['locate','tab','active','edit','rate','apply','undo','angle','hue','previewLogo','undoLogo'].includes(k)))return
  if(k==='previewLogo'||k==='undoLogo'){
   if(demo||s.tab!==feature.lighting||!can('light')||el.hidden)return
   const original=confirmed()
@@ -259,7 +282,6 @@ on(root,'click',ev=>{
  if(editing()&&!finishDpi(k!=='undo'))return
  if(k==='apply'&&!demo){editor.apply();return}
  if(k==='angle')m.angle=Math.max(-20,Math.min(m.angle+v,20))
- if(k==='dev'){if(s.tab!==feature.firmware)s.tab=feature.performance;s.prefs=false}
  if(k==='details')s.details[0]=!s.details[0]
  if(k==='checkFW'){
   const idx=0
@@ -272,9 +294,7 @@ on(root,'click',ev=>{
 
   },800)
  }
- if(k==='tab')s.tab=v
- if(k==='prefs')s.prefs=!s.prefs
- if(k==='back')s.prefs=false
+ if(k==='tab'&&studio.canSpot(v)){s.tab=v;s.orbit=null}
  if(k==='rate'||k==='active'||k==='hue'&&demo)m[k]=v
  if(k==='hue'&&!demo)m.color=tints[v]
  if(k==='hue'&&m.light==='off')m.light='static'
@@ -287,7 +307,8 @@ on(root,'click',ev=>{
  }
  if(k==='apply'){s.saved[0]=clone(m);message='已应用到预览'}
  const focus=el.matches(':focus-visible')
- draw(message)
+ if(k==='tab'&&!s.prefs&&s.quick<0)showTab(message)
+ else draw(message)
 
  if(focus)shell.querySelector('button[data-do="'+k+'"][data-v="'+v+'"]')?.focus({preventScroll:true})
 })
@@ -421,17 +442,27 @@ function update(next){
  const hadInspection=!!inspection?.value
  inspection?.clear()
  const values=demo?next.settings:editor.reconcile(previous,next,editing())
- // A polling tick is not a navigation. Keep the live controls and focus on
- // the page when the only visible changes concern power or charging.
- const stable=!demo&&!hadActions&&!hadInspection&&!editor.locked&&previous?.inspectionRoute===next.inspectionRoute&&sameDevice(previous,next)&&
+ // Reconcile drafts first. Only reuse the controls on the same device
+ // with the same permissions, fields and available actions.
+ const compatible=!demo&&!hadActions&&!hadInspection&&!editor.locked&&previous?.inspectionRoute===next.inspectionRoute&&sameDevice(previous,next)&&
   (previous.battery==null)===(next.battery==null)&&
   JSON.stringify(previous.bindings)===JSON.stringify(next.bindings)&&
   previous.firmware===next.firmware&&previous.receiverFirmware===next.receiverFirmware&&
-  JSON.stringify(previous.capabilities)===JSON.stringify(next.capabilities)&&
-  JSON.stringify(previous.settings)===JSON.stringify(next.settings)&&
+  JSON.stringify(previous.capabilities)===JSON.stringify(next.capabilities)
+ const incoming=compatible&&JSON.stringify(next.settings)
+ const stable=compatible&&JSON.stringify(previous.settings)===incoming&&
   JSON.stringify(get())===JSON.stringify(values)
- if(stable){
+ const stageOnly=compatible&&!stable&&!editing()&&!changed()&&
+  previous.settings.active!=null&&next.settings.active!=null&&previous.settings.active!==next.settings.active&&
+  canEdit(previous,'dpi',previous.settings.active)===canEdit(next,'dpi',next.settings.active)&&
+  JSON.stringify({...previous.settings,active:next.settings.active})===incoming&&
+  JSON.stringify(values)===incoming
+ if(stable||stageOnly){
   snapshot=next
+  if(stageOnly){
+   reset(values)
+   syncSelection()
+  }
   if(previous.battery!==next.battery){
    s.batteryPct=next.battery
    syncBattery()
@@ -446,6 +477,7 @@ function update(next){
   sameOriginal(previous.settings,next.settings,{},editing().index)
  if(!preserve)finishDpi(false)
  snapshot=next
+ if(!sameDevice(previous,next))studio.reset()
  if(preserve){
   const old=get()
   if(values)reset(values)
@@ -477,14 +509,14 @@ function update(next){
   draw()
   return
  }
- if(s.tab===feature.power && !snapshot.capabilities.power)s.tab=feature.performance
+ if(!studio.canSpot(s.tab)){studio.reset();s.tab=feature.performance}
  if(previous?.online&&previous.id!==snapshot.id){s.mapKey=1;s.prefs=false;s.tab=feature.performance}
  s.batteryPct=snapshot.battery
  if(values)reset(values)
  if(demo)design=applyTheme(shell,snapshot.theme)
  draw()
 }
-const resize=new ResizeObserver(()=>{viewer?.queue();reposition()})
+const resize=new ResizeObserver(()=>{studio.size();viewer?.queue();reposition()})
 resize.observe(shell)
 return {update, dispose(){
  viewer?.dispose()
