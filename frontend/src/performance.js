@@ -89,6 +89,20 @@ function syncStage(html){
  })
  syncSlider(index,value)
 }
+// Only used for a confirmed stage transition with no local edits.
+function syncSelection(){
+ const {active,dpi}=get()
+ for(const button of shell.querySelectorAll('[data-do="active"]')){
+  const selected=Number(button.dataset.v)===active
+  button.setAttribute('aria-pressed',String(selected))
+  const tile=button.closest('.slope')
+  if(!tile)continue
+  tile.classList.toggle('active',selected)
+  if(selected)button.setAttribute('aria-current','true')
+  else button.removeAttribute('aria-current')
+ }
+ syncSlider(active,dpi[active])
+}
 function syncSlider(index,value) {
  const range=shell.querySelector('[data-field="dpi"]')
  if(range&&value!=null){
@@ -200,5 +214,5 @@ on(document,'pointerdown',ev=>{
  if(ev.target.closest?.('[data-field="dpi"]'))return
  if(!finishDpi(!ev.target.closest?.('[data-do="undo"]')))ev.preventDefault()
 },true)
-return {perf, editDpi, updateDpi, finishDpi, syncStage, editing:()=>dpiEditor}
+return {perf, editDpi, updateDpi, finishDpi, syncStage, syncSelection, editing:()=>dpiEditor}
 }

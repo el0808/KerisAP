@@ -6,11 +6,11 @@
 
 本版适用于 Apple Silicon Mac，最低系统为 macOS 13.0，暂不提供 Intel 包。硬件设置以有线连接的 ROG Keris Wireless AimPoint（月刃 AP，P709）为准。
 
-1. 下载 [v0.3.2 安装盘](https://github.com/el0808/KerisAP/releases/download/v0.3.2/KerisAP-v0.3.2-macOS-arm64.dmg)。如果使用的是 [ZIP](https://github.com/el0808/KerisAP/releases/download/v0.3.2/KerisAP-v0.3.2-macOS-arm64.zip)，请先解压。GitHub 自动附带的 Source code 是工程源码，不能直接运行。
+1. 下载 [v0.3.3 安装盘](https://github.com/el0808/KerisAP/releases/download/v0.3.3/KerisAP-v0.3.3-macOS-arm64.dmg)。如果使用的是 [ZIP](https://github.com/el0808/KerisAP/releases/download/v0.3.3/KerisAP-v0.3.3-macOS-arm64.zip)，请先解压。GitHub 自动附带的 Source code 是工程源码，不能直接运行。
 2. 安装或更新前先处理原有草稿，在菜单栏选「退出 KERIS AP」。打开 DMG，把左侧的 `KerisAP.app` 拖到右侧的「应用程序」。使用 ZIP 时，手动把解压后的应用移入「应用程序」。
-3. 推出安装盘，从「应用程序」打开 KERIS AP。屏幕顶部点击 **KERIS → 打开设置…**。关掉设置窗口后应用仍在菜单栏运行，Dock 不显示图标。
+3. 推出安装盘，从「应用程序」打开 KERIS AP。点菜单栏的**鼠标图标**，选择「打开设置…」。关掉设置窗口后应用仍在菜单栏运行，Dock 不显示图标。
 
-**首次打开**　构建 8 使用本地临时签名，未经 Apple 公证。如果 macOS 无法验证开发者，请先核对[下载来源与 SHA-256](distribution.md)。只有你确认来源并决定信任此应用时，才按 [Apple 官方说明](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac) 在「系统设置 → 隐私与安全」中处理这一个应用。若提示文件已损坏或存在恶意软件，请停止安装。也可以选择[自己从源码构建](development.md)。
+**首次打开**　构建 13 使用本地临时签名，未经 Apple 公证。如果 macOS 无法验证开发者，请先核对[下载来源与 SHA-256](distribution.md)。只有你确认来源并决定信任此应用时，才按 [Apple 官方说明](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac) 在「系统设置 → 隐私与安全」中处理这一个应用。若提示文件已损坏或存在恶意软件，请停止安装。也可以选择[自己从源码构建](development.md)。
 
 ## 以后如何检查更新
 
@@ -26,6 +26,10 @@
 
 | 操作 | 可以检查的结果 |
 | --- | --- |
+| 拖动模型，松手后双击模型区域 | 旋转会逐渐停下，双击恢复默认视角 |
+| 点右侧设置栏旁的箭头，再点模型旁的「性能」 | 模型居中，快捷面板可选择 DPI 档位和回报率 |
+| 从电源或固件收起设置栏 | 回到完整外壳，随角度显示可见部件的入口 |
+| 打开偏好设置，再点左侧设备 | 回到离开时的模型视角和设置栏状态 |
 | 性能页调整防抖，点击「应用」 | 保存到体验副本，切换页面仍保留 |
 | 在按键页点第 4、5 行的空白处 | 模型保持侧视，高亮在两个侧键间切换。后侧键的三角区域随整个按键高亮 |
 | 选择一种模拟 Mac 动作 | 可模拟授权、拒绝、触发和恢复，体验不会申请系统输入权限或截取屏幕 |

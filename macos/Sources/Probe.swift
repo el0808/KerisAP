@@ -114,21 +114,21 @@ struct DeviceSnapshot {
         switch status {
         case .online:
             let level = battery.map { "\($0)%" } ?? "未知"
-            return charging == true ? "KERIS ⚡︎\(level)" : "KERIS \(level)"
-        case .offline: return "KERIS 离线"
-        case .asleep: return "KERIS 休眠"
-        case .ambiguous: return "KERIS 多个设备"
+            return charging == true ? "⚡︎\(level)" : level
+        case .offline: return "离线"
+        case .asleep: return "休眠"
+        case .ambiguous: return "多个设备"
         case .error:
             switch body["reason"] as? String {
-            case "rejected": return "KERIS 可能休眠"
-            case "timeout": return "KERIS 读取超时"
-            default: return "KERIS 读取失败"
+            case "rejected": return "可能休眠"
+            case "timeout": return "读取超时"
+            default: return "读取失败"
             }
         }
     }
 
     var toolTip: String {
-        guard status == .online else { return menuTitle }
+        guard status == .online else { return "KERIS AP · \(menuTitle)" }
         let state = charging.map { $0 ? "充电中" : "未充电" } ?? "充电状态未知"
         let level = battery.map { "\($0)%" } ?? "电量未知"
         let connection = Connection(rawValue: body["connection"] as? String ?? "")?.name ?? "连接未知"

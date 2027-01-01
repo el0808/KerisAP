@@ -20,8 +20,18 @@ extension WindowTests {
         guard let button = host.statusItem?.button, let menu = host.statusItem?.menu,
               let index = menu.items.firstIndex(where: { $0.title == "刷新设备" }) else { fail("Missing refresh") }
         check(menu.item(withTitle: "检查更新…") == nil, "A replay must not start online updates")
+        guard let icon = button.image, icon.isTemplate, button.imagePosition == .imageLeading else {
+            fail("Expected a template mouse icon before the status")
+        }
+        check(button.title == "回放 · 读取中")
+        check(button.toolTip == "回放 · KERIS AP · 读取中")
+        check(button.accessibilityLabel() == button.toolTip)
         func until(_ text: String) async {
             for _ in 0..<100 where !button.title.contains(text) { try? await Task.sleep(nanoseconds: 20_000_000) }
+            check(button.image === icon && !button.title.contains("KERIS"), "Keep the icon across status updates")
+            check(button.title.hasPrefix("回放 · "))
+            check(button.toolTip?.contains("KERIS AP") == true)
+            check(button.accessibilityLabel() == button.toolTip)
             check(button.title.contains(text), "Menu expected \(text), got \(button.title)")
         }
         func refresh(_ json: String) {
@@ -29,10 +39,11 @@ extension WindowTests {
             menu.performActionForItem(at: index)
             menu.performActionForItem(at: index)
         }
-        await until("86%")
+        await until("⚡︎86%")
         check(button.toolTip?.contains("充电中") == true && settingsWindow() == nil)
         refresh(#"{"v":1,"status":"online","id":"usb:sample","connection":"wired","battery":0}"#)
         await until("0%")
+        check(button.title == "回放 · 0%")
         refresh(#"{"v":1,"status":"online","id":"usb:sample","connection":"wired","battery":null}"#)
         await until("未知")
         refresh(#"{"v":1,"status":"asleep"}"#)

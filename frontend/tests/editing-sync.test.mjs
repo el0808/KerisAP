@@ -14,9 +14,18 @@ let browser
 before(async()=>{browser=await startBrowser()})
 after(async()=>{await browser.close()})
 
-async function begin(t){
+async function begin(t,showLogo=false){
  const {page,calls,errors}=await open(browser,'',request=>request.op==='draft'?{v:1,status:'draft'}:device)
  t.after(async()=>{await page.close();assert.deepEqual(errors,[])})
+ if(showLogo){
+  // The low front preset hides the rear emblem. Raise the real camera first.
+  const {x,y,width,height}=await page.locator('.threeMouse').boundingBox()
+  await page.mouse.move(x+width*.5,y+height*.34)
+  await page.mouse.down()
+  await page.mouse.move(x+width*.5,y+height*.58,{steps:6})
+  await page.mouse.up()
+  await page.waitForTimeout(2600)
+ }
  const pencil=page.getByRole('button',{name:'编辑第 1 档 DPI'})
  await pencil.click({timeout:10000})
  const field=page.getByRole('spinbutton')
@@ -156,7 +165,7 @@ test('editing keeps the device list and tabs aligned with the current power capa
 })
 
 test('a new Logo reading updates the model without replacing the editor',async t=>{
- const {page,calls,field,push}=await begin(t)
+ const {page,calls,field,push}=await begin(t,true)
  const model=page.locator('.stage')
  const before=await model.screenshot()
  await push({angle:10})
@@ -194,4 +203,22 @@ test('losing the active stage retires all DPI editors without staging the typed 
  assert.equal(await slot(page,0).locator('.digit').innerText(),'400')
  assert.equal(await page.getByLabel('当前角度').textContent(),'+8°')
  assert.deepEqual(calls,[{v:1,op:'snapshot'}])
+})
+
+test('a physical stage change updates the card, tick and slider without dropping keyboard focus',async t=>{
+ const {page,calls,errors}=await open(browser,'',()=>device)
+ t.after(async()=>{await page.close();assert.deepEqual(errors,[])})
+ const rate=page.locator('[data-do="rate"][data-v="500"]')
+ await rate.focus()
+ await page.evaluate(detail=>window.dispatchEvent(new CustomEvent('keris:snapshot',{detail})),
+  {...device,revision:2,activeStage:3,battery:19})
+ await settle(page)
+ assert.equal(await page.locator('.values .active .digit').textContent(),'1600')
+ assert.equal(await page.locator('.values [aria-current=true]').getAttribute('data-v'),'2')
+ assert.equal(await page.locator('.scaleLine b.current').getAttribute('data-stage'),'2')
+ assert.equal(await page.getByRole('slider').getAttribute('aria-valuetext'),'1600 DPI')
+ assert.equal(await page.locator('aside [data-pct]').innerText(),'19%')
+ assert.ok(await rate.evaluate(button=>document.activeElement===button))
+ assert.ok(await page.locator('[data-do=apply]').isDisabled())
+ assert.deepEqual(calls.map(r=>r.op),['snapshot'])
 })

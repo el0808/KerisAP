@@ -17,10 +17,10 @@
 
 ## 获取源码
 
-要复现本次发布的构建 8，使用 v0.3.2 标签。以下命令检出固定版本，若准备开发下一版可直接克隆默认分支。
+要复现本次发布的构建 13，使用 v0.3.3 标签。以下命令检出固定版本，若准备开发下一版可直接克隆默认分支。
 
 ```sh
-git clone --branch v0.3.2 https://github.com/el0808/KerisAP.git
+git clone --branch v0.3.3 https://github.com/el0808/KerisAP.git
 cd KerisAP
 ```
 
@@ -28,7 +28,7 @@ cd KerisAP
 
 ### 离线还原
 
-若已持有本地备份文件，可用 `git clone -b main ./KerisAP-v0.3.2-build.8.bundle KerisAP-restored` 恢复副本，进入目录后用 `git fsck --full` 和 `git describe --tags --exact-match HEAD` 核对。这个文件仅用于本地备份。GitHub Release 提供应用安装盘、备用 ZIP 及校验文件。
+若已持有旧版构建 8 的本地备份文件，可用 `git clone -b main ./KerisAP-v0.3.2-build.8.bundle KerisAP-restored` 恢复副本，进入目录后用 `git fsck --full` 和 `git describe --tags --exact-match HEAD` 核对。这个文件仅用于本地备份。GitHub Release 提供应用安装盘、备用 ZIP 及校验文件。
 
 ## 构建应用
 

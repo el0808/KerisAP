@@ -11,7 +11,7 @@ export function gridIndices(nx,ny){
  return idx
 }
 
-function bytes(text){
+export function bytes(text){
  if(Uint8Array.fromBase64)return Uint8Array.fromBase64(text).buffer
  const data=atob(text),out=new Uint8Array(data.length)
  for(let i=0;i<data.length;i++)out[i]=data.charCodeAt(i)

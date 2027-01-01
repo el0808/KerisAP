@@ -1,19 +1,19 @@
 # 公开下载与分发说明
 
-**[KERIS AP v0.3.2（8）](https://github.com/el0808/KerisAP/releases/tag/v0.3.2)** · Apple Silicon · 最低 macOS 13.0 · 应用标识 `local.kerisap.manager`
+**[KERIS AP v0.3.3（13）](https://github.com/el0808/KerisAP/releases/tag/v0.3.3)** · Apple Silicon · 最低 macOS 13.0 · 应用标识 `local.kerisap.manager`
 
 本项目为非官方免费工具，主应用和辅助程序使用本地临时签名。没有 Developer ID 签名或 Apple 公证。测试环境为 Apple Silicon、macOS 27.4。没有在 Intel、其他 macOS 版本或全新系统账户上做完整验收。请查看[安装说明](getting-started.md)。
 
-## 核对构建 8
+## 核对构建 13
 
 GitHub 发布页提供同一应用的 DMG 和 ZIP。二选一下载即可。下方摘要对应本次公开下载的文件。重新签名或打包会改变摘要。
 
 ```text
-e65c5ec23bf6a33ec14d96fef8a084f3a49b915794be571002d6cb4a94b53a7b  KerisAP-v0.3.2-macOS-arm64.dmg
-f669aea9639d972a469f74368ed730b637479eb1ffba53600179463867bb1dca  KerisAP-v0.3.2-macOS-arm64.zip
+c3da805cfadfc50c8ddd3d54ac9b10f4b1a807ecf61e93bb110cb442f8d6f5b3  KerisAP-v0.3.3-macOS-arm64.dmg
+28c8843053f837db8ec98d7daba9d9be9651264b7797ed3a629f6febca6f1a45  KerisAP-v0.3.3-macOS-arm64.zip
 ```
 
-如果只下载了 DMG，在下载目录运行 `shasum -a 256 KerisAP-v0.3.2-macOS-arm64.dmg`，与上表核对。若两个安装文件与 SHA256SUMS 都已下载，可直接运行 `shasum -a 256 -c SHA256SUMS`。临时签名可检查内容完整性，不能证明发布者身份。
+如果只下载了 DMG，在下载目录运行 `shasum -a 256 KerisAP-v0.3.3-macOS-arm64.dmg`，与上表核对。若两个安装文件与 SHA256SUMS 都已下载，可直接运行 `shasum -a 256 -c SHA256SUMS`。临时签名可检查内容完整性，不能证明发布者身份。
 
 - 使用同一份构建生成安装盘和压缩包，签名检查覆盖原包、挂载应用、移入新目录的副本和 ZIP 解压副本。核对文件内容、可执行权限、10 种图标尺寸、Finder 安装入口与许可。制作时不改变用户的系统安全设置。
 - 手动查新只向 GitHub 请求应用正式发布信息。无后台轮询、程序下载或自动安装。参见[应用检查契约](../contracts/0.3.md)和[独立复审](../tracking/main/review-release8.md)。

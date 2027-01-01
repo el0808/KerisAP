@@ -4,15 +4,15 @@ export const feature={performance:0,buttons:1,lighting:2,power:3,firmware:4} as 
 type View=keyof typeof feature
 type Pose=[number,number,number,number,number,number,number,number,number]
 type Page={index:number,view:View,title:string,label:string,capability?:'power',pose:Pose}
-const pi=Math.PI,front=132*pi/180,low=32*pi/180
+const pi=Math.PI,front=132*pi/180,low=22*pi/180
 
 // azimuth, elevation, keys, light, transparency, cell, controller, zoom, thumb
 const poses:Record<View|'side',Pose>={
- performance:[front,low,0,0,0,0,0,1.175,0],
+ performance:[front,low,0,0,0,0,0,1.056,0],
  buttons:[0,pi/2,1,0,0,0,0,1.01,0],
- lighting:[.75,.635,0,1,0,0,0,1.14,0],
- power:[front,low,0,0,1,1,0,1.175,0],
- firmware:[front,low,0,0,1,0,1,1.175,0],
+ lighting:[.75,.515,0,1,0,0,0,1.10,0],
+ power:[front,low,0,0,1,1,0,1.056,0],
+ firmware:[front,low,0,0,1,0,1,1.056,0],
  side:[pi/2,5*pi/180,1,0,0,0,0,1.065,1]
 }
 export const kerisAP={

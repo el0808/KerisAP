@@ -39,6 +39,8 @@ npm test
 | features.ts、appearance.ts | 设备型号、按键位置、页面顺序、能力条件、镜头及主题参数 |
 | practice.js、mac-actions.ts、inspection.ts | 按能力提供单次核验、模拟高级设置和模拟 Mac 动作。核验结果不参与草稿 |
 | panel.js、page-views.js、controls.js、performance.js、pickers.js、readings.js | 复用已确认的可操作界面。只读字段与演示编辑分流 |
+| studio.js、studio.css、quick.css | 面板收放、快捷设置、偏好设置往返时的状态恢复 |
+| model/orbit.js、physics.js、spots.js | 视角旋转、惯性和可见部件的快捷入口定位 |
 | geometry.js、renderer.js | 原有毫米坐标几何和材质。共用一套 WebGL 模型，支持软件光栅化回退。隐藏时停帧，静止时无需连续重绘 |
 | design.css、app.css、artwork.js | 确认稿样式、只读补充样式与图标 |
 | keris-top.png | 直接从确认稿导出的 138 × 256 俯视缩略图，挂载一次后复用 |

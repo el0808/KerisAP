@@ -4,9 +4,9 @@
 
 给 **ROG Keris Wireless AimPoint（月刃 AP，P709）** 用的免费 macOS 菜单栏工具。插上 USB 数据线就能查看电量、调整四档 DPI 和回报率，也能在 3D 模型上预览侧键位置、Logo 灯效和电池状态。
 
-**v0.3.2 · 构建 8**　Apple Silicon · macOS 13.0 起 · 非 ASUS 官方产品
+**v0.3.3 · 构建 13**　Apple Silicon · macOS 13.0 起 · 非 ASUS 官方产品
 
-**[下载 Mac 安装盘（DMG）](https://github.com/el0808/KerisAP/releases/download/v0.3.2/KerisAP-v0.3.2-macOS-arm64.dmg)**　[备用 ZIP](https://github.com/el0808/KerisAP/releases/download/v0.3.2/KerisAP-v0.3.2-macOS-arm64.zip)　[校验值](https://github.com/el0808/KerisAP/releases/download/v0.3.2/SHA256SUMS)　[发布记录](https://github.com/el0808/KerisAP/releases/tag/v0.3.2)
+**[下载 Mac 安装盘（DMG）](https://github.com/el0808/KerisAP/releases/download/v0.3.3/KerisAP-v0.3.3-macOS-arm64.dmg)**　[备用 ZIP](https://github.com/el0808/KerisAP/releases/download/v0.3.3/KerisAP-v0.3.3-macOS-arm64.zip)　[校验值](https://github.com/el0808/KerisAP/releases/download/v0.3.3/SHA256SUMS)　[发布记录](https://github.com/el0808/KerisAP/releases/tag/v0.3.3)
 
 当前使用本地临时签名，未经 Apple 公证。首次打开可能被 macOS 拦截，请先阅读[安装说明](docs/getting-started.md)。
 
@@ -18,13 +18,19 @@
 
 ## 快速开始
 
-退出旧版，打开 DMG，把左侧的 `KerisAP.app` 拖进右侧的「应用程序」，然后从「应用程序」启动。屏幕顶部点 **KERIS → 打开设置…**。应用常驻菜单栏，Dock 没有图标。
+退出旧版，打开 DMG，把左侧的 `KerisAP.app` 拖进右侧的「应用程序」，然后从「应用程序」启动。点菜单栏的**鼠标图标**，选择「打开设置…」。应用常驻菜单栏，Dock 没有图标。
 
 以后可在菜单栏选 **检查更新…**，或者在偏好设置里点击 **检查更新**。只在主动检查时访问 GitHub 正式发布渠道，发现新版后手动打开下载页。此功能不更新鼠标固件。
 
 - **只想先试界面**　选「打开离线体验…」，确认左侧写着「离线体验」。改键、配置切换、防抖和灯光都作用于临时副本，关掉体验窗口就会重置。
 - **连接真实鼠标**　用 USB 数据线连接月刃 AP。点击档位卡选择目标档位，点击卡片右上角的铅笔只编辑数值。回车确认草稿，Esc 取消输入。
 - **保存设置**　普通窗口的「应用」会写入真实设备。「还原」只撤销未提交的草稿。若提示保存未确认，请按 ⌘R 核对读数，避免连续提交。
+
+## 从模型打开设置
+
+拖动鼠标模型可以转动视角，双击模型区域回到默认角度。点设置栏左侧的箭头，模型会居中，大小保持不变。转到不同角度，点部件旁的文字就能打开对应的快捷设置。再点右侧箭头可回到完整面板。
+
+![收起设置栏后的离线体验，滚轮、侧键和 USB 接口旁分别显示性能、按键和固件入口](docs/images/overview.png)
 
 ## 当前能力
 
@@ -40,7 +46,7 @@
 
 ## 从源码构建
 
-用 [v0.3.2 标签](https://github.com/el0808/KerisAP/tree/v0.3.2) 获取构建 8 的源码。旧的本地构建 7 已单独保留在 [v0.3.2-build.7](https://github.com/el0808/KerisAP/tree/v0.3.2-build.7)。
+用 [v0.3.3 标签](https://github.com/el0808/KerisAP/tree/v0.3.3) 获取构建 13 的源码。上一版 [v0.3.2](https://github.com/el0808/KerisAP/releases/tag/v0.3.2) 仍可下载。
 
 在装有 Xcode、Node.js、Rust 和 Python 3 的 Mac 上，从仓库根目录执行以下命令。首次构建需要获取锁文件中的依赖。第二条命令只启动离线体验。
 

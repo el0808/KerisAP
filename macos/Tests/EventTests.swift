@@ -23,18 +23,18 @@ extension WindowTests {
         }
         check(FileManager.default.fileExists(atPath: log) && statuses.isEmpty, "battery read not in progress")
         monitor.handle(.disconnect)
-        check(statuses == ["KERIS 离线"])
+        check(statuses == ["离线"])
         monitor.openWindow { _ in }
         monitor.handle(.connect)
-        for _ in 0..<100 where statuses.last != "KERIS 21%" { try? await Task.sleep(nanoseconds: 20_000_000) }
-        check(statuses.last == "KERIS 21%", "USB reattach must refresh the window")
+        for _ in 0..<100 where statuses.last != "21%" { try? await Task.sleep(nanoseconds: 20_000_000) }
+        check(statuses.last == "21%", "USB reattach must refresh the window")
         monitor.handle(.sleep)
         monitor.refresh()
         monitor.handle(.connect)
-        check(statuses.last == "KERIS 休眠")
+        check(statuses.last == "休眠")
         monitor.handle(.wake)
-        for _ in 0..<100 where statuses.last != "KERIS 21%" { try? await Task.sleep(nanoseconds: 20_000_000) }
-        check(statuses.last == "KERIS 21%")
+        for _ in 0..<100 where statuses.last != "21%" { try? await Task.sleep(nanoseconds: 20_000_000) }
+        check(statuses.last == "21%")
         monitor.stop()
         monitor.refresh()
         monitor.handle(.wake)

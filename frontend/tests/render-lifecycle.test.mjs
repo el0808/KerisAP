@@ -38,10 +38,17 @@ async function scene(t,{native=null,hidden=false,software=false,clock=false}={})
    gl['create'+type]=function(...args){totals.handles++;return create.apply(this,args)}
    gl['delete'+type]=function(...args){totals.handles--;return destroy.apply(this,args)}
   }
-  const {bufferData,texImage2D}=gl
+  const {bufferData,texImage2D,generateMipmap}=gl
+  window.mipmapPasses=0
+  gl.generateMipmap=function(...args){window.mipmapPasses++;return generateMipmap.apply(this,args)}
   for(const [name,key] of [['drawElements','geometry'],['drawArrays','frames']]){
    const draw=gl[name]
-   gl[name]=function(...args){totals[key]++;return draw.apply(this,args)}
+   gl[name]=function(...args){
+    // The full-size geometry pass follows the half-size mirror pass.
+    if(name==='drawElements')window.geometryWidth=this.getParameter(this.VIEWPORT)[2]
+    totals[key]++
+    return draw.apply(this,args)
+   }
   }
   gl.bufferData=function(target,array,...args){
    totals.buffers+=array.byteLength??array
@@ -56,6 +63,7 @@ async function scene(t,{native=null,hidden=false,software=false,clock=false}={})
  await settle(page)
  return page
 }
+const geometryWidth=page=>page.evaluate(()=>window.geometryWidth)
 const stats=page=>page.evaluate(()=>window.traffic)
 const allocations=page=>page.evaluate(()=>({buffers:traffic.buffers,pixels:traffic.pixels}))
 async function tab(page,index){
@@ -346,11 +354,24 @@ test('a 60 Hz clock with whole milliseconds keeps breathing within 24–30 fps w
   // A missed deadline after a pause may advance once, never catch up in a burst.
   nextTick(start+12000)
   nextTick(start+12016)
-  return {frames,extra:traffic.frames-before.frames-frames,geometry:traffic.geometry-before.geometry}
+  const extra=traffic.frames-before.frames-frames
+  // A callback up to 3 ms early shouldn't alternate 50 ms holds and 16 ms bursts.
+  const ticks=[start+14000]
+  nextTick(ticks[0])
+  for(let i=1;i<=60;i++){
+   const t=ticks[0]+Math.round(1000*i/60)+(i%8===4?-3:0)
+   const prev=traffic.frames
+   nextTick(t)
+   if(traffic.frames>prev)ticks.push(t)
+  }
+  const gaps=ticks.slice(1).map((t,i)=>t-ticks[i])
+  return {frames,extra,geometry:traffic.geometry-before.geometry,gaps}
  })
  t.diagnostic(JSON.stringify(run))
  assert.ok(run.frames>=48&&run.frames<=60,'two seconds should composite 48 to 60 frames')
  assert.equal(run.extra,1)
+ assert.ok(run.gaps.length>=24&&run.gaps.length<=30)
+ assert.ok(run.gaps.every(n=>n>=28&&n<=39),'uneven light frames: '+run.gaps)
  assert.equal(run.geometry,0)
 })
 
@@ -407,6 +428,250 @@ test('a hidden breathing preview releases its targets and resumes from the retai
  assert.equal(awake.buffers,loaded.buffers)
  assert.equal(awake.handles,loaded.handles)
  assert.ok(awake.frames>asleep.frames)
+ await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide')))
+ assert.equal((await stats(page)).handles,0)
+})
+
+test('the floor reflection fits a quarter of one color target without reducing body resolution',async t=>{
+ const page=await scene(t,{native:reading})
+ const size=await page.locator('.threeMouse').evaluate(c=>c.width)
+ const initial=await allocations(page)
+ t.diagnostic(JSON.stringify({size,initial}))
+ assert.equal(size,1280)
+ assert.equal(initial.pixels,2.25*size*size)
+ await tab(page,3)
+ const inside=await allocations(page)
+ assert.ok(inside.pixels<=4*size*size,'the full assembly exceeds four full-size color targets: '+inside.pixels)
+ assert.equal(await page.locator('.threeMouse').evaluate(c=>c.getContext('webgl2').getError()),0)
+})
+
+async function measureCoverage(page){
+ await page.evaluate(()=>{
+  const gl=WebGL2RenderingContext.prototype,draw=gl.drawArrays
+  window.coverage=[]
+  gl.drawArrays=function(...args){
+   const [,,w,h]=this.getParameter(this.SCISSOR_BOX)
+   coverage.push(this.isEnabled(this.SCISSOR_TEST)?w*h/(this.canvas.width*this.canvas.height):1)
+   return draw.apply(this,args)
+  }
+ })
+}
+
+test('a triggered Logo lights up and goes dark locally with reduced motion',async t=>{
+ const light={mode:'react',brightness:90,color:'#00dffb'}
+ const page=await scene(t,{native:{...reading,light}})
+ await tab(page,2)
+ await measureCoverage(page)
+ await page.getByRole('button',{name:'预览 Logo 触发灯效'}).click()
+ await page.waitForFunction(()=>coverage.length>=2,null,{timeout:2000})
+ const sizes=await page.evaluate(()=>coverage)
+ assert.equal(sizes.length,2)
+ assert.ok(sizes.every(n=>n>0&&n<.15),JSON.stringify(sizes))
+})
+
+test('a stationary breathing Logo updates only its own region and leaves no clipping on the next tab',async t=>{
+ const light={mode:'breathing',brightness:95,color:'#fe1234'}
+ const page=await scene(t,{native:{...reading,light}})
+ await tab(page,2)
+ await measureCoverage(page)
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.waitForFunction(()=>coverage.length>=5,null,{timeout:3000})
+ const sizes=await page.evaluate(()=>coverage.slice(-4))
+ t.diagnostic(JSON.stringify(sizes))
+ assert.ok(sizes.every(n=>n>0&&n<.15),'the static floor and housing should not be recomposited')
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await tab(page,0)
+ assert.equal(await page.evaluate(()=>coverage.at(-1)),1)
+})
+
+test('late camera transitions reduce pixel work then settle at full resolution; a fixed-angle X-ray keeps its geometry',async t=>{
+ const page=await scene(t,{native:reading,clock:true})
+ const select=await controlMotion(page)
+ const size=()=>geometryWidth(page)
+ const full=await size()
+ await select(1)
+ assert.equal(await size(),full,'keep the displayed frame until the camera begins moving')
+ await page.clock.runFor(80)
+ assert.equal(await size(),full,'on-time frames must not reallocate render targets')
+ for(let i=0;i<4;i++)await page.clock.fastForward(80)
+ const moving=await size()
+ await page.clock.fastForward(750)
+ assert.equal(await size(),full)
+ t.diagnostic(JSON.stringify({full,moving}))
+ assert.ok(moving>=600&&moving<=full*.8)
+ await select(3)
+ await page.clock.fastForward(1200)
+ const before=await stats(page)
+ await select(4)
+ await page.clock.fastForward(360)
+ assert.equal(await size(),full)
+ await page.clock.fastForward(620)
+ assert.equal((await stats(page)).geometry,before.geometry)
+})
+
+test('interrupting camera motion with preferences keeps the next tab sharp until it moves',async t=>{
+ const page=await scene(t,{native:reading,clock:true})
+ const select=await controlMotion(page)
+ const size=()=>geometryWidth(page)
+ const full=await size()
+ await select(1)
+ await page.clock.runFor(80)
+ assert.equal(await size(),full,'on-time frames must not reallocate render targets')
+ for(let i=0;i<4;i++)await page.clock.fastForward(80)
+ assert.ok(await size()<full)
+ await page.locator('[data-do=prefs]').dispatchEvent('click')
+ await page.locator('[data-do=back]').dispatchEvent('click')
+ assert.equal(await size(),full)
+ await select(0)
+ assert.equal(await size(),full)
+})
+
+test('opaque rendering defers the detail pyramid until a fixed-camera X-ray needs it',async t=>{
+ const page=await scene(t,{native:reading})
+ const passes=()=>page.evaluate(()=>window.mipmapPasses)
+ assert.equal(await passes(),2,'only emblem and mirror on first display')
+ await tab(page,3)
+ assert.equal(await passes(),4,'first X-ray adds shell and optic blur')
+ await tab(page,4)
+ assert.equal(await passes(),4,'unchanged geometry reuses both pyramids')
+ await tab(page,0)
+ await tab(page,3)
+ assert.equal(await passes(),4,'an opaque visit keeps valid blur levels cached')
+})
+
+test('an isolated slow frame before retargeting does not penalize the next camera',async t=>{
+ const page=await scene(t,{native:reading,clock:true})
+ const select=await controlMotion(page)
+ const size=()=>geometryWidth(page)
+ const full=await size()
+ await select(1)
+ await page.clock.fastForward(250)
+ await select(2)
+ await page.clock.fastForward(80)
+ assert.equal(await size(),full)
+})
+
+test('dragging the transparent assembly reuses the canvas and render targets through release',async t=>{
+ const page=await scene(t,{native:reading})
+ await tab(page,3)
+ const model=page.locator('.threeMouse')
+ const width=()=>model.evaluate(c=>c.width)
+ const before=await stats(page),full=await width()
+ const {x,y,width:w,height:h}=await model.boundingBox()
+ await page.mouse.move(x+w*.5,y+h*.5)
+ await page.mouse.down()
+ await page.mouse.move(x+w*.7,y+h*.55,{steps:4})
+ await settle(page)
+ const moving=await stats(page)
+ assert.ok(moving.geometry>before.geometry)
+ assert.equal(moving.pixels,before.pixels,'drag start allocated new textures')
+ const widthInMotion=await geometryWidth(page)
+ assert.ok(widthInMotion>=full*.70&&widthInMotion<=full*.8)
+ assert.equal(await width(),full)
+ await page.mouse.up()
+ await page.waitForTimeout(2500)
+ assert.equal(await width(),full)
+ assert.equal((await stats(page)).pixels,before.pixels)
+ assert.equal(await geometryWidth(page),full)
+ assert.equal(await model.evaluate(c=>c.getContext('webgl2').getError()),0)
+})
+
+test('with a warm shell, entering X-ray splits texture allocation from the first internal mesh upload',async t=>{
+ const page=await scene(t,{native:reading,clock:true})
+ const select=await controlMotion(page)
+ const initial=await allocations(page)
+ await select(3)
+ const frames=[await allocations(page)]
+ for(let i=0;i<7;i++){
+  await page.clock.fastForward(16)
+  frames.push(await allocations(page))
+ }
+ const last=frames.at(-1)
+ assert.ok(last.buffers>initial.buffers&&last.pixels>initial.pixels)
+ const area=await page.locator('.threeMouse').evaluate(canvas=>canvas.width**2)
+ let previous=initial
+ for(const sample of frames){
+  assert.ok(sample.pixels-previous.pixels<=area,'first reveal allocated more than one full color layer per frame')
+  previous=sample
+ }
+ assert.ok(frames.some(frame=>frame.pixels>initial.pixels&&frame.buffers===initial.buffers),
+  'the first allocation should precede the internal mesh upload')
+ await page.clock.fastForward(1100)
+ await select(4)
+ await page.clock.fastForward(1100)
+ assert.deepEqual(await allocations(page),last)
+})
+
+test('a recent X-ray survives a short visible pause but yields its buffers promptly in the background',async t=>{
+ const page=await scene(t,{native:reading,clock:true})
+ await tab(page,3)
+ await tab(page,0)
+ const warm=await stats(page)
+ await page.clock.fastForward(10000)
+ assert.equal((await stats(page)).frames,warm.frames)
+ await tab(page,3)
+ assert.equal((await stats(page)).pixels,warm.pixels,'brief return should not recreate all X-ray targets')
+ await setHidden(page,true)
+ const hidden=await stats(page)
+ await page.clock.fastForward(2000)
+ const resting=await stats(page)
+ assert.equal(resting.frames,hidden.frames)
+ assert.ok(resting.handles<=hidden.handles-6,'hidden window retained intermediate layers')
+ await setHidden(page,false)
+ await tab(page,4)
+ assert.equal((await stats(page)).buffers,warm.buffers)
+ assert.equal(await page.locator('.threeMouse').evaluate(c=>c.getContext('webgl2').getError()),0)
+})
+
+test('the moving silhouette retains the local shell color at partially covered pixels',async t=>{
+ const page=await scene(t,{native:reading,clock:true})
+ await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+2000)))
+ const model=page.locator('.threeMouse')
+ const {x,y,width,height}=await model.boundingBox()
+ await page.mouse.move(x+.5*width,y+.5*height)
+ await page.mouse.down()
+ await page.mouse.move(x+.62*width,y+.51*height)
+ await page.clock.fastForward(120)
+ const edge=await model.evaluate(canvas=>{
+  const gl=canvas.getContext('webgl2'),w=canvas.width,h=canvas.height
+  const pixels=new Uint8Array(4*w*h)
+  gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
+  // Scan from above the palm, away from floor reflections. Compare straight
+  // red values on the antialiased rim and two pixels inside the same column.
+  const ratios=[]
+  for(let x=Math.round(w*.24);x<w*.76;x++){
+   for(let y=h-1;y>h*.55;y--){
+    const i=4*(y*w+x),a=pixels[i+3],inside=i-8*w
+    if(a<10)continue
+    if(a>=45&&a<=190&&pixels[inside+3]===255&&pixels[inside]>30)
+     ratios.push(pixels[i]*255/(a*pixels[inside]))
+    break
+   }
+  }
+  ratios.sort((a,b)=>a-b)
+  return {samples:ratios.length,median:ratios[Math.floor(ratios.length/2)]}
+ })
+ t.diagnostic(JSON.stringify(edge))
+ assert.ok(edge.samples>100)
+ assert.ok(edge.median>.75&&edge.median<1.25,'double-applied edge alpha')
+})
+
+test('first reveal after exterior eviction restores one bounded set of targets and releases it on close',async t=>{
+ const page=await scene(t,{native:reading,clock:true})
+ const select=await controlMotion(page)
+ const initial=await stats(page)
+ await page.clock.fastForward(15000)
+ const cold=await stats(page)
+ assert.ok(cold.handles<initial.handles)
+ await select(3)
+ await page.clock.fastForward(1100)
+ const restored=await stats(page)
+ const area=await page.locator('.threeMouse').evaluate(c=>c.width**2)
+ assert.ok(restored.pixels>cold.pixels&&restored.pixels-cold.pixels<=4*area)
+ assert.ok(restored.buffers>cold.buffers)
+ await select(4)
+ await page.clock.fastForward(1100)
+ assert.equal((await stats(page)).pixels,restored.pixels)
  await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide')))
  assert.equal((await stats(page)).handles,0)
 })

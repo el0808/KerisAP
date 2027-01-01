@@ -18,7 +18,7 @@ extension NativeContract {
             }
         }
         for (tag, expected) in [("v0.3.2", GitHubReleases.Result.current), ("v0.2.99", .current),
-                               ("v0.4.0", .available("0.4.0")), ("v1.0.0", .available("1.0.0")),
+                               ("v0.3.3", .available("0.3.3")), ("v0.4.0", .available("0.4.0")), ("v1.0.0", .available("1.0.0")),
                                ("v0.3.2-build.7", .unavailable), ("v1.2.3/other", .unavailable),
                                ("v1..2", .unavailable), ("v2.01.0", .unavailable), ("v0.4", .unavailable)] {
             let json = #"{"tag_name":"\#(tag)","draft":false,"prerelease":false}"#

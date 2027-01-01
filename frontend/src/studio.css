@@ -1,0 +1,37 @@
+#svapcaps .apDevice15 .studio{grid-column:2/3;grid-row:1/2;position:absolute;inset:0 -75% 0 calc(-1 * var(--rail));overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#08090c 0%,#11151c 33%,#1c2029 53%,#0d1015 85%,#090b0f 100%);mask-image:linear-gradient(90deg,#000 0% 37%,#000000fa 42%,#000000ec 46%,#000000ce 51%,#000000a5 55%,#00000078 60%,#00000050 64%,#00000031 69%,#0000001b 73%,#0000000d 78%,#00000004 85%,transparent 93%)}
+#svapcaps .apDevice15 .studioLight{position:absolute;inset:0 0 0 var(--rail)}
+#svapcaps .apDevice15 .studio:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 55% 73% at calc(26.29% + var(--rail)*.7371) -18%,#c4d6ee46,#a6b8ce20 49%,transparent 97%);opacity:var(--power)}
+#svapcaps .apDevice15 .pool{position:absolute;left:-37.143%;width:131.429%;top:calc(59% - 9% * var(--overhead));height:calc(80% + 32% * var(--overhead));transform:translateY(-50%);background:radial-gradient(ellipse 53% 46% at 49% 52%,#919cab 0%,#707c8b 33%,#505a68 52%,#272e39 75%,transparent 100%);opacity:calc(var(--power)*var(--floor,1))}
+#svapcaps .apDevice15 .pool:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 54% 21% at 48% 42%,#e7f3ff30,transparent),radial-gradient(ellipse 33% 40% at 46% 53%,#f5faff19,transparent)}
+@container apWindow (max-width:595px){#svapcaps .apDevice15 .studio{inset:0 0 -35% calc(-1 * var(--rail));mask-image:linear-gradient(black 44%,#000e 55%,#0008 67%,#0002 81%,transparent 94%)}
+#svapcaps .apDevice15 .studio:before{background-size:175% 74%;background-repeat:no-repeat}
+#svapcaps .apDevice15 .pool{left:-65%;width:230%;top:calc(42.22% - 5.18% * var(--overhead));height:calc(59.26% + 23.7% * var(--overhead))}
+#svapcaps .apDevice15 main{background:linear-gradient(transparent,#13131570 25%,#0d0d10b5)}}
+#svapcaps .apDevice15 .shell{--slide:480ms cubic-bezier(.65,0,.27,1);--drawer:0px;--gutter:clamp(0px,calc(10cqw - 65px),min(2.35cqw,32px))}
+#svapcaps .apDevice15 .shell.focusModel{--drawer:var(--panelWidth,0px)}
+#svapcaps .apDevice15 .shell main{margin-left:var(--gutter);transition:transform var(--slide),opacity .26s ease .16s}
+#svapcaps .apDevice15 .shell.focusModel main{transform:translateX(100%);opacity:0;pointer-events:none;transition:transform var(--slide),opacity .22s ease}
+#svapcaps .apDevice15 .stage{margin-right:calc(-1 * (var(--drawer) + var(--gutter)));transition:margin-right var(--slide)}
+#svapcaps .apDevice15 .shell .studio{right:calc(-75% - (var(--drawer) + var(--gutter))*1.75);transition:right var(--slide)}
+#svapcaps .apDevice15 .stage .renderSlot{max-width:calc(clamp(546px,65cqw - 2px,885px)*var(--fit,1.28))}
+/* Keep the model viewport at its original width inside the wider backdrop. */
+#svapcaps .apDevice15 .stage .art{left:50%;right:auto;width:calc(100cqw - 2px - var(--rail) - var(--panelWidth) - var(--gutter));transform:translateX(-50%)}
+#svapcaps .apDevice15 .stage .art:before{content:"";position:absolute;inset:0 -120%}
+#svapcaps .apDevice15 .shell .eye{width:clamp(36px,4.96cqw,71px);left:clamp(12px,1.57cqw,26px)}
+#svapcaps .apDevice15 button.foldPanel{position:absolute;grid-row:1/2;grid-column:3/4;left:calc(var(--gutter) - 23px);top:50%;width:44px;height:56px;transform:translateY(-50%);transition:left var(--slide),color .18s;z-index:3;color:#d0d3dcbd;cursor:pointer}
+#svapcaps .apDevice15 .foldPanel svg{width:15px;height:23px;transition:transform var(--slide)}
+#svapcaps .apDevice15 .foldPanel:hover{color:#fff}
+#svapcaps .apDevice15 .foldPanel:before{content:"";position:absolute;inset:6px 8px;border-radius:10px;background:#ffffff0d;opacity:0;transition:opacity .18s}
+#svapcaps .apDevice15 .foldPanel:is(:hover,:focus-visible):before{opacity:1}
+#svapcaps .apDevice15 .shell.focusModel .foldPanel{left:calc(100% - 47px)}
+#svapcaps .apDevice15 .shell.focusModel .foldPanel svg{transform:rotate(180deg)}
+@container apWindow (max-width:595px){
+ #svapcaps .apDevice15 .shell.focusModel{--drawer:0px;grid-template-rows:clamp(350px,103cqw,540px) 0}
+ #svapcaps .apDevice15 .shell .studio{right:0}
+ #svapcaps .apDevice15 .shell.focusModel main{visibility:hidden}
+ #svapcaps .apDevice15 .shell .stage .renderSlot{width:min(100%,clamp(230px,54cqw,300px));height:auto}
+ #svapcaps .apDevice15 .stage .art{width:100%}
+ #svapcaps .apDevice15 .shell button.foldPanel{grid-column:2/3;left:calc(100% - 44px);top:26px;height:44px}
+ #svapcaps .apDevice15 .shell .eye{left:6%;width:11%;min-width:32px}
+}
+@media(prefers-reduced-motion:reduce){#svapcaps .apDevice15 .shell{--slide:0ms linear}#svapcaps .apDevice15 .shell main{transition:none!important}}

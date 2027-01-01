@@ -125,14 +125,17 @@ struct ApplicationSmoke {
               document.querySelector('.seg .active .digit').innerText === '1000'
               """)
         }
-        // WebKit pauses animation in occluded windows. Run with a visible
-        // window and an AppKit event loop, without activating other apps.
+        // Keep WebKit visible during all captures, including read-only checks.
+        // Only the test harness window floats and ignores physical clicks.
+        window?.level = .floating
+        window?.ignoresMouseEvents = true
         window?.orderFrontRegardless()
         try await wait(web, "document.visibilityState === 'visible'")
         for (tab, name) in ["performance", "buttons", "lights", "power", "firmware"].enumerated() {
             if tab > 0 { try await click("nav [data-do=tab][data-v='\(tab)']", web) }
             try await wait(web, "document.querySelector(\"nav [data-v='\(tab)']\").getAttribute('aria-pressed') === 'true'")
             try await capture(name, web)
+            if !live && (tab == 3 || tab == 4) { try await checkOverview(web,tab:tab) }
             switch tab {
             case 1:
                 for key in [4,5] {
@@ -424,6 +427,19 @@ struct ApplicationSmoke {
         throw Failure("Timeout: \(condition) · \(visible as? String ?? "empty page")")
     }
 
+    private func checkOverview(_ web: WKWebView, tab: Int) async throws {
+        try await click("[data-do=fold]",web)
+        try await wait(web, "document.querySelector('.energyGlow').hidden && document.querySelectorAll('.hot.shown button').length >= 3")
+        try await capture("overview-\(tab)",web)
+        try await click("[data-do=spot][data-v='0']",web)
+        try await wait(web, "document.querySelector('.quickBox [data-do=active][aria-pressed=true]')?.innerText === '800'")
+        try await wait(web, "document.querySelector('.quickBox [data-do=rate][aria-pressed=true]')?.innerText === '1000'")
+        try await capture("quick-\(tab)",web)
+        try await click("[data-do=dismiss]",web)
+        try await click("[data-do=fold]",web)
+        try await wait(web, "document.querySelector('nav [aria-pressed=true]')?.dataset.v === '\(tab)'")
+    }
+
     private func capture(_ name: String, _ web: WKWebView) async throws {
         try await Task.sleep(nanoseconds: 1_250_000_000)
         try await wait(web, "document.visibilityState === 'visible'")
@@ -435,7 +451,7 @@ struct ApplicationSmoke {
             try await wait(web, "document.querySelectorAll('[data-mark]:not([hidden])').length >= 3")
         }
         if name == "power" {
-            try await wait(web, "getComputedStyle(document.querySelector('.racing')).opacity < 0.3")
+            try await wait(web, "!document.querySelector('.racing') && !!document.querySelector('.studio .pool') && !document.querySelector('.energyGlow').hidden")
         }
         print("PASS \(name)")
     }

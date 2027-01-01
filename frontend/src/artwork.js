@@ -1,4 +1,5 @@
 const icons={
+close:'<path d="m6 6 12 12M6 18 18 6"/>',
 pen:'<path d="m4 15-1.6 6.5L9 20 22 7l-5-5ZM14.5 5 19 9.5" stroke-width="2.3"/>',
 devices:'<path d="M11 17H2V4h18v5M6 21h5m-2-4v4"/><rect x="14" y="10.5" width="8" height="11.5" rx="3.8"/><path d="M18 11v3"/>',
 usb:'<path d="M12 19V3m-2.6 2.5L12 2l2.6 3.5M6 10v3l6 3m6-7v2l-6 3"/><rect x="16.6" y="6.5" width="2.8" height="2.8"/><circle cx="12" cy="20" r="1.9"/><circle cx="6" cy="8.8" r="1.4"/>',

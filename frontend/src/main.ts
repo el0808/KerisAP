@@ -5,6 +5,8 @@ import {demonstration} from './demo'
 import {mountPanel} from './panel.js'
 import './design.css'
 import './app.css'
+import './studio.css'
+import './quick.css'
 import './preferences.css'
 
 const app=createApp({

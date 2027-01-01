@@ -78,3 +78,23 @@
 - 已解决。偏好设置中的查新状态与系统开关提示原先位于同一状态区域，现已分开。灯光页进入偏好时的选择器冲突已修复。见[复审](review-release8.md)。
 - 已解决。安装盘不再用隐藏扩展名的方式修改应用的 FinderInfo。Rust 诊断与链接器的本机目录已在编译阶段处理，发布程序会检查两个可执行文件。
 - 保留限制。当前机器没有 Developer ID Application 证书。应用为 arm64、临时签名、未公证。磁盘制作工具仍调用了本机已标记弃用但可用的 hdiutil 命令，后续 macOS 版本需复核。
+
+## Studio 本地测试
+
+总记录见 [Studio 主开发](../studio-lead/issue.md)，渲染工作见 [Studio 渲染](../studio-renderer/issue.md)。
+
+## Studio 构建 10
+
+参考[本轮记录](../studio-10/issue.md)。
+
+## Studio 构建 11
+
+[本轮记录](../studio-11/issue.md)
+
+## Studio 构建 12
+
+[菜单栏鼠标图标](../studio-12/issue.md)
+
+## v0.3.3（13）发布范围
+
+正式包恢复原应用标识，测试版的独立偏好设置不会自动迁移。真实设备的写入范围未扩展。临时签名、公证状态和第三方素材的使用范围见[分发说明](../../docs/distribution.md)。
